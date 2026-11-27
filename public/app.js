@@ -66,7 +66,7 @@
     sCount: $('#sCount'), sMax: $('#sMax'), sMedian: $('#sMedian'), sUnder5: $('#sUnder5'),
     bars: $('#bars'), ticker: $('#ticker'), hot: $('#hot'), rail: $('#rail'),
     q: $('#q'), price: $('#price'), priceOut: $('#priceOut'), disc: $('#disc'), discOut: $('#discOut'),
-    sort: $('#sort'), genres: $('#genres'), count: $('#count'), progress: $('#progress'), reset: $('#reset'),
+    sortBox: $('#sortBox'), sortBtn: $('#sortBtn'), sortMenu: $('#sortMenu'), genres: $('#genres'), count: $('#count'), progress: $('#progress'), reset: $('#reset'),
     grid: $('#grid'), pager: $('#pager'), empty: $('#empty'), fail: $('#fail'), failText: $('#failText'),
     barAnchor: $('#barAnchor'), footTime: $('#footTime'), deals: $('#offres'),
     emptyTitle: $('#emptyTitle'), emptyText: $('#emptyText'), favChip: $('#favChip'), filtersBtn: $('#filtersBtn'), newChip: $('#newChip'), newCount: $('#newCount'), favCount: $('#favCount'),
@@ -83,7 +83,7 @@
 
   const state = {
     all: [], received: 0, total: 0, done: false, version: 0, updatedAt: 0,
-    q: '', maxPrice: MAX_PRICE, minDisc: 0, minRev: 0, plats: new Set(), genres: new Set(), sort: 'pop',
+    q: '', maxPrice: MAX_PRICE, minDisc: 0, minRev: 0, plats: new Set(), genres: new Set(), sorts: ['pop'],
     onlyFavs: false, onlyNew: false, newCount: 0,
     view: [], page: 1,
   };
@@ -209,6 +209,37 @@
     soon: list => list.sort((a, b) => (a.z || Infinity) - (b.z || Infinity) || a.x - b.x),
   };
 
+  // Tri à plusieurs critères : chaque jeu reçoit son rang pour chaque critère choisi,
+  // puis on classe par rang moyen. « Populaires + Mieux notées » met devant les jeux bien placés sur les deux.
+  const SORT_NAMES = { pop: ['Populaires', 'Popular'], hot: ['Plus fortes réductions', 'Biggest discounts'],
+    cheap: ['Moins chères', 'Cheapest'], save: ['Plus grosses économies', 'Biggest savings'],
+    rated: ['Mieux notées', 'Best rated'], soon: ['Se terminent bientôt', 'Ending soon'], recent: ['Sorties récentes', 'Recent releases'] };
+  const popOnly = () => state.sorts.length === 1 && state.sorts[0] === 'pop';
+
+  function sortView(out) {
+    if (popOnly()) return;
+    if (state.sorts.length === 1) { sorters[state.sorts[0]](out); return; }
+    for (const item of out) item.r = 0;
+    for (const key of state.sorts) {
+      const list = out.slice();
+      if (sorters[key]) sorters[key](list);
+      list.forEach((item, rank) => { item.r += rank; });
+    }
+    out.sort((a, b) => a.r - b.r || a.x - b.x);
+  }
+
+  function paintSort() {
+    const names = state.sorts.map(key => L(...SORT_NAMES[key]));
+    els.sortBtn.textContent = names.length > 2 ? `${names[0]} + ${names.length - 1}` : names.join(' + ');
+    els.sortBtn.title = names.join(' + ');
+    for (const option of $$('[data-sort]', els.sortMenu)) option.setAttribute('aria-pressed', state.sorts.includes(option.dataset.sort));
+  }
+
+  function openSortMenu(open) {
+    els.sortMenu.hidden = !open;
+    els.sortBtn.setAttribute('aria-expanded', open);
+  }
+
   const isFiltered = () => Boolean(state.q || state.maxPrice < MAX_PRICE || state.minDisc || state.minRev
     || state.plats.size || state.genres.size || state.onlyFavs || state.onlyNew);
 
@@ -222,7 +253,7 @@
     if (state.maxPrice < MAX_PRICE) params.set('prix', state.maxPrice);
     if (state.minDisc) params.set('promo', state.minDisc);
     if (state.minRev) params.set('avis', state.minRev);
-    if (state.sort !== 'pop') params.set('tri', state.sort);
+    if (!popOnly()) params.set('tri', state.sorts.join(','));
     if (state.plats.size) params.set('plat', [...state.plats].join(''));
     if (state.genres.size) params.set('genre', [...state.genres].join(','));
     return params;
@@ -247,7 +278,8 @@
     state.maxPrice = num('prix', 1, MAX_PRICE, MAX_PRICE);
     state.minDisc = Math.round(num('promo', 0, 90, 0) / 5) * 5;
     state.minRev = [70, 85, 95].includes(+params.get('avis')) ? +params.get('avis') : 0;
-    if (Object.hasOwn(sorters, params.get('tri') || '')) state.sort = params.get('tri');
+    const asked = [...new Set((params.get('tri') || '').split(','))].filter(key => Object.hasOwn(sorters, key));
+    if (asked.length) state.sorts = asked;
     for (const key of params.get('plat') || '') if ('mld'.includes(key)) state.plats.add(key);
     for (const id of (params.get('genre') || '').split(',')) if (GENRES.has(+id)) state.genres.add(+id);
     state.page = num('page', 1, 99999, 1);
@@ -256,7 +288,7 @@
     els.price.value = state.maxPrice;
     els.disc.value = state.minDisc;
     $(`#rev${state.minRev}`).checked = true;
-    els.sort.value = state.sort;
+    paintSort();
     $$('[data-plat]').forEach(chip => chip.setAttribute('aria-pressed', state.plats.has(chip.dataset.plat)));
   }
 
@@ -304,8 +336,7 @@
       if (words.length && !words.every(w => item.q.includes(w))) continue;
       out.push(item);
     }
-    const sorter = sorters[state.sort];
-    if (sorter) sorter(out);
+    sortView(out);
     state.view = out;
   }
 
@@ -376,7 +407,7 @@
     else if (!shown) els.count.textContent = L('Aucune offre', 'No deals');
     else els.count.innerHTML = `<b>${int(shown)}</b> ${L('offre', 'deal')}${shown > 1 ? 's' : ''}${filtered ? ` ${L('sur', 'of')} ${int(total)}` : ''}`;
     els.reset.hidden = !filtered;
-    els.filtersBtn.classList.toggle('is-active', state.maxPrice < MAX_PRICE || state.minDisc > 0 || state.minRev > 0 || state.sort !== 'pop');
+    els.filtersBtn.classList.toggle('is-active', state.maxPrice < MAX_PRICE || state.minDisc > 0 || state.minRev > 0 || !popOnly());
     els.empty.hidden = !(total && !shown);
     if (state.onlyFavs && !shown) {
       els.emptyTitle.textContent = account.favs.size ? L('Aucun favori en promo ici.', 'No favourite on sale here.') : L('Pas encore de favori.', 'No favourites yet.');
@@ -504,7 +535,20 @@
     els.price.addEventListener('input', () => { state.maxPrice = +els.price.value; paintDials(); quickRefresh(); });
     els.disc.addEventListener('input', () => { state.minDisc = +els.disc.value; paintDials(); quickRefresh(); });
     $('#rev').addEventListener('change', e => { state.minRev = +e.target.value; refresh(); });
-    els.sort.addEventListener('change', () => { state.sort = els.sort.value; refresh(); });
+    // Tri : le menu reste ouvert pendant qu'on coche, et se ferme en cliquant ailleurs ou avec Échap.
+    els.sortBtn.addEventListener('click', () => openSortMenu(els.sortMenu.hidden));
+    els.sortMenu.addEventListener('click', e => {
+      const option = e.target.closest('[data-sort]');
+      if (!option) return;
+      const key = option.dataset.sort;
+      const on = state.sorts.includes(key);
+      state.sorts = on ? state.sorts.filter(k => k !== key) : [...state.sorts, key];
+      if (!state.sorts.length) state.sorts = ['pop'];
+      paintSort();
+      refresh();
+    });
+    document.addEventListener('click', e => { if (!els.sortMenu.hidden && !els.sortBox.contains(e.target)) openSortMenu(false); });
+    addEventListener('keydown', e => { if (e.key === 'Escape' && !els.sortMenu.hidden) { openSortMenu(false); els.sortBtn.focus(); } });
 
     els.genres.addEventListener('click', e => {
       const chip = e.target.closest('.chip');
@@ -660,7 +704,7 @@
     if (first) {
       buildChips();
       refresh({ snap: false, keep: true });     // keep : la page demandée dans l'adresse est respectée
-    } else if (state.sort === 'pop' && els.grid.querySelector('.card')) {
+    } else if (popOnly() && els.grid.querySelector('.card')) {
       applyFilters();          // les nouvelles offres s'ajoutent à la suite : la page affichée ne bouge pas
       syncUI();
       if (fresh || els.grid.querySelectorAll('.card').length < PAGE_SIZE) renderGrid({ quick: true });

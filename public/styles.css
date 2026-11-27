@@ -999,17 +999,22 @@ input[type="range"]:focus-visible::-webkit-slider-thumb { outline: 2px solid var
 }
 .sort:hover,
 .sort:focus-within { border-color: var(--line-2); }
-.sort span {
+.sort { position: relative; }
+.sort__label {
   font: 500 .66rem/1 var(--font-mono);
   letter-spacing: .1em;
   text-transform: uppercase;
   color: var(--ink-3);
 }
-.sort select {
-  -webkit-appearance: none;
-  appearance: none;
+.sort__btn {
   height: 100%;
   min-width: 0;
+  max-width: 230px;
+  overflow: hidden;
+  text-align: left;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  color: var(--ink);
   padding: 0 34px 0 4px;
   border: 0;
   outline: 0;
@@ -1017,7 +1022,51 @@ input[type="range"]:focus-visible::-webkit-slider-thumb { outline: 2px solid var
   font: 600 .92rem/1 var(--font-ui);
   cursor: pointer;
 }
-.sort select option { background: #120d40; color: var(--ink); }
+.sort__btn[aria-expanded="true"] { background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23ffd22e' stroke-width='2.4' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M6 15l6-6 6 6'/%3E%3C/svg%3E"); }
+/* liste à cocher sous le bouton « Trier » */
+.sort__menu {
+  position: absolute;
+  top: calc(100% + 8px);
+  right: 0;
+  z-index: 60;
+  display: grid;
+  gap: 2px;
+  width: 290px;
+  padding: 8px;
+  border: 1px solid var(--line-2);
+  border-radius: 16px;
+  background: #110c42;
+  box-shadow: 0 30px 70px -20px #000, 0 0 60px -30px var(--t2);
+}
+.sort__menu[hidden] { display: none; }
+.sort__hint { margin-bottom: 4px; padding: 6px 10px 10px; border-bottom: 1px solid var(--line); font-size: .78rem; line-height: 1.4; color: var(--ink-3); }
+.sort__opt {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 10px;
+  border: 0;
+  border-radius: 10px;
+  background: none;
+  font: 500 .9rem/1.2 var(--font-ui);
+  text-align: left;
+  color: var(--ink-2);
+}
+.sort__opt:hover { background: rgb(255 255 255 / .08); color: var(--ink); }
+.sort__opt i {
+  flex: none;
+  display: grid;
+  place-items: center;
+  width: 20px;
+  height: 20px;
+  border: 1.5px solid var(--line-2);
+  border-radius: 6px;
+  transition: background .2s, border-color .2s;
+}
+.sort__opt[aria-pressed="true"] { color: var(--ink); }
+.sort__opt[aria-pressed="true"] i { border-color: transparent; background: var(--ember); }
+.sort__opt[aria-pressed="true"] i::after { content: ""; width: 9px; height: 5px; margin-top: -2px; border: solid var(--ink-hot); border-width: 0 0 2.2px 2.2px; transform: rotate(-45deg); }
 
 /* ------------------------------------------------------------------ genres */
 .chips { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 16px; }
@@ -1850,7 +1899,7 @@ a.chip { text-decoration: none; }
   .stats > div:nth-child(odd) { padding-left: 0; border-left: 0; }
   .stats > div:nth-child(n + 3) { border-top: 1px solid var(--line); }
   .head__nav { display: none; }
-  .bar { position: static; }
+  .bar { position: relative; top: 0; }   /* plus collée en haut, mais toujours au-dessus des cartes (liste de tri) */
   .bar__in {
     grid-template-columns: minmax(0, 1fr);
     grid-template-areas: "search" "price" "disc" "rev" "sort";
@@ -1858,7 +1907,8 @@ a.chip { text-decoration: none; }
   .seg { display: flex; justify-self: stretch; }
   .seg label { flex: 1; }
   .sort { justify-self: stretch; }
-  .sort select { flex: 1; }
+  .sort__btn { flex: 1; max-width: none; }
+  .sort__menu { left: 0; right: 0; width: auto; }
   .chips {
     flex-wrap: nowrap;
     margin-inline: calc(var(--gutter) * -1);

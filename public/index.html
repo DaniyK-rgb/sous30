@@ -171,18 +171,20 @@
             <label><input type="radio" name="rev" id="rev95" value="95"><span data-en="95%+">95&nbsp;%+</span></label>
           </div>
 
-          <label class="sort">
-            <span data-en="Sort">Trier</span>
-            <select id="sort">
-              <option value="pop" data-en="Popular">Populaires</option>
-              <option value="hot" data-en="Biggest discounts">Plus fortes réductions</option>
-              <option value="cheap" data-en="Cheapest">Moins chères</option>
-              <option value="save" data-en="Biggest savings">Plus grosses économies</option>
-              <option value="rated" data-en="Best rated">Mieux notées</option>
-              <option value="soon" data-en="Ending soon">Se terminent bientôt</option>
-              <option value="recent" data-en="Recent releases">Sorties récentes</option>
-            </select>
-          </label>
+          <div class="sort" id="sortBox">
+            <span class="sort__label" data-en="Sort">Trier</span>
+            <button type="button" class="sort__btn" id="sortBtn" aria-haspopup="true" aria-expanded="false" aria-controls="sortMenu">Populaires</button>
+            <div class="sort__menu" id="sortMenu" role="group" aria-label="Critères de tri" data-en-aria-label="Sort criteria" hidden>
+              <p class="sort__hint" data-en="Pick one or more: games that do well on every criterion come first.">Choisis-en un ou plusieurs : les jeux bons partout passent devant.</p>
+              <button type="button" class="sort__opt" data-sort="pop" aria-pressed="true"><span data-en="Popular">Populaires</span><i aria-hidden="true"></i></button>
+              <button type="button" class="sort__opt" data-sort="hot" aria-pressed="false"><span data-en="Biggest discounts">Plus fortes réductions</span><i aria-hidden="true"></i></button>
+              <button type="button" class="sort__opt" data-sort="cheap" aria-pressed="false"><span data-en="Cheapest">Moins chères</span><i aria-hidden="true"></i></button>
+              <button type="button" class="sort__opt" data-sort="save" aria-pressed="false"><span data-en="Biggest savings">Plus grosses économies</span><i aria-hidden="true"></i></button>
+              <button type="button" class="sort__opt" data-sort="rated" aria-pressed="false"><span data-en="Best rated">Mieux notées</span><i aria-hidden="true"></i></button>
+              <button type="button" class="sort__opt" data-sort="soon" aria-pressed="false"><span data-en="Ending soon">Se terminent bientôt</span><i aria-hidden="true"></i></button>
+              <button type="button" class="sort__opt" data-sort="recent" aria-pressed="false"><span data-en="Recent releases">Sorties récentes</span><i aria-hidden="true"></i></button>
+            </div>
+          </div>
         </div>
       </div>
 
