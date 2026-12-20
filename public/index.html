@@ -42,7 +42,7 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link rel="preconnect" href="https://shared.fastly.steamstatic.com">
   <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,300..800&family=Climate+Crisis:YEAR@1979..2050&family=JetBrains+Mono:wght@400..800&display=swap">
-  <link rel="stylesheet" href="styles.css?v=1.9.2">
+  <link rel="stylesheet" href="styles.css?v=2.0">
 </head>
 <body>
 
@@ -132,6 +132,10 @@
         </div>
       </header>
       <div class="rail" id="rail"></div>
+      <div class="more more--hot">
+        <button type="button" class="btn btn--soft" id="hotMore" data-en="See more" hidden>Voir plus</button>
+        <button type="button" class="btn btn--soft" id="hotLess" data-en="Show less" hidden>Réduire</button>
+      </div>
     </section>
 
     <section class="deals shell" id="offres" aria-labelledby="dealsTitle">
@@ -182,14 +186,14 @@
             <button type="button" class="sort__btn" id="sortBtn" aria-haspopup="true" aria-expanded="false" aria-controls="sortMenu">Populaires</button>
             <div class="sort__menu" id="sortMenu" role="group" aria-label="Critères de tri" data-en-aria-label="Sort criteria" hidden>
               <p class="sort__hint" data-en="Pick one or more: games that do well on every criterion come first.">Choisis-en un ou plusieurs : les jeux bons partout passent devant.</p>
-              <button type="button" class="sort__opt" data-sort="pop" aria-pressed="true"><span data-en="Popular">Populaires</span><i aria-hidden="true"></i></button>
-              <button type="button" class="sort__opt" data-sort="hot" aria-pressed="false"><span data-en="Biggest discounts">Plus fortes réductions</span><i aria-hidden="true"></i></button>
-              <button type="button" class="sort__opt" data-sort="cheap" aria-pressed="false"><span data-en="Cheapest">Moins chères</span><i aria-hidden="true"></i></button>
-              <button type="button" class="sort__opt" data-sort="dear" aria-pressed="false"><span data-en="Most expensive">Plus chères</span><i aria-hidden="true"></i></button>
-              <button type="button" class="sort__opt" data-sort="save" aria-pressed="false"><span data-en="Biggest savings">Plus grosses économies</span><i aria-hidden="true"></i></button>
-              <button type="button" class="sort__opt" data-sort="rated" aria-pressed="false"><span data-en="Best rated">Mieux notées</span><i aria-hidden="true"></i></button>
-              <button type="button" class="sort__opt" data-sort="soon" aria-pressed="false"><span data-en="Ending soon">Se terminent bientôt</span><i aria-hidden="true"></i></button>
-              <button type="button" class="sort__opt" data-sort="recent" aria-pressed="false"><span data-en="Recent releases">Sorties récentes</span><i aria-hidden="true"></i></button>
+              <button type="button" class="sort__opt" data-sort="pop" aria-pressed="true"><span class="sort__txt"><span data-en="Popular">Populaires</span><small data-en="In Steam’s order: the most wanted games.">Dans l’ordre de Steam : les jeux les plus demandés.</small></span><i aria-hidden="true"></i></button>
+              <button type="button" class="sort__opt" data-sort="hot" aria-pressed="false"><span class="sort__txt"><span data-en="Biggest discounts">Plus fortes réductions</span><small data-en="The highest percentage off.">Le plus gros pourcentage en moins.</small></span><i aria-hidden="true"></i></button>
+              <button type="button" class="sort__opt" data-sort="cheap" aria-pressed="false"><span class="sort__txt"><span data-en="Cheapest">Moins chères</span><small data-en="Lowest price first.">Le plus petit prix d’abord.</small></span><i aria-hidden="true"></i></button>
+              <button type="button" class="sort__opt" data-sort="dear" aria-pressed="false"><span class="sort__txt"><span data-en="Most expensive">Plus chères</span><small data-en="Highest price first.">Le plus gros prix d’abord.</small></span><i aria-hidden="true"></i></button>
+              <button type="button" class="sort__opt" data-sort="save" aria-pressed="false"><span class="sort__txt"><span data-en="Biggest savings">Plus grosses économies</span><small data-en="Most euros off the regular price.">Le plus d’euros en moins sur le prix normal.</small></span><i aria-hidden="true"></i></button>
+              <button type="button" class="sort__opt" data-sort="rated" aria-pressed="false"><span class="sort__txt"><span data-en="Best rated">Mieux notées</span><small data-en="Very positive, with enough reviews to trust it.">Beaucoup d’avis positifs, et assez d’avis pour y croire.</small></span><i aria-hidden="true"></i></button>
+              <button type="button" class="sort__opt" data-sort="soon" aria-pressed="false"><span class="sort__txt"><span data-en="Ending soon">Se terminent bientôt</span><small data-en="Deals that end first.">Les promos qui finissent en premier.</small></span><i aria-hidden="true"></i></button>
+              <button type="button" class="sort__opt" data-sort="recent" aria-pressed="false"><span class="sort__txt"><span data-en="Recent releases">Sorties récentes</span><small data-en="The newest games.">Les jeux sortis le plus récemment.</small></span><i aria-hidden="true"></i></button>
             </div>
           </div>
         </div>
@@ -214,6 +218,12 @@
           <button type="button" class="chip chip--sm" data-mode="m" aria-pressed="false" data-en="Multiplayer">Multijoueur</button>
           <button type="button" class="chip chip--sm" data-mode="c" aria-pressed="false" data-en="Co-op">Coop</button>
         </div>
+        <div class="plats-filter" role="group" aria-label="Nombre minimum d'avis" data-en-aria-label="Minimum number of reviews">
+          <span data-en="Reviews">Avis</span>
+          <button type="button" class="chip chip--sm" data-votes="50" aria-pressed="false" title="Seulement les jeux qui ont au moins 50 avis" data-en-title="Only games with at least 50 reviews">50+</button>
+          <button type="button" class="chip chip--sm" data-votes="500" aria-pressed="false" title="Seulement les jeux qui ont au moins 500 avis" data-en-title="Only games with at least 500 reviews">500+</button>
+          <button type="button" class="chip chip--sm" data-votes="5000" aria-pressed="false" title="Seulement les jeux qui ont au moins 5 000 avis" data-en-title="Only games with at least 5,000 reviews" data-en="5,000+">5&nbsp;000+</button>
+        </div>
         <div class="plats-filter" role="group" aria-label="Compatibilité" data-en-aria-label="Compatibility">
           <span data-en="Runs on">Compatible</span>
           <button type="button" class="chip chip--sm" data-plat="m" aria-pressed="false">macOS</button>
@@ -224,7 +234,10 @@
       </div>
 
       <div class="grid" id="grid"></div>
-      <nav class="pager" id="pager" aria-label="Pages des offres" data-en-aria-label="Deal pages" hidden></nav>
+      <div class="more" id="more" hidden>
+        <p id="moreText"></p>
+        <button type="button" class="btn" id="moreBtn" data-en="Show more games" hidden>Voir plus de jeux</button>
+      </div>
 
       <div class="empty" id="empty" hidden>
         <p class="empty__big" aria-hidden="true">0</p>
@@ -317,19 +330,9 @@
     <p class="auth__note" id="authNote" data-en="Your account and favourites are stored in this browser, on this device. Nothing is sent over the Internet.">Ton compte et tes favoris sont enregistrés dans ce navigateur, sur cet appareil. Rien n'est envoyé sur Internet.</p>
   </dialog>
 
-  <!-- Historique des prix d'un jeu -->
-  <dialog class="auth histo" id="histo" aria-labelledby="histoTitle">
-    <button type="button" class="auth__close" id="histoClose" aria-label="Fermer" data-en-aria-label="Close">
-      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg>
-    </button>
-    <p class="kicker" data-en="Price history">Historique des prix</p>
-    <h2 id="histoTitle"></h2>
-    <div id="histoBody" aria-live="polite"></div>
-  </dialog>
-
   <div class="toast" id="toast" role="status" aria-live="polite"></div>
 
   <script src="config.js" defer></script>
-  <script src="app.js?v=1.9.2" defer></script>
+  <script src="app.js?v=2.0" defer></script>
 </body>
 </html>

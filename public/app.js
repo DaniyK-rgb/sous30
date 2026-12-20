@@ -21,7 +21,10 @@
   const LOCALE = EN ? 'en-GB' : 'fr-FR';
 
   const CDN = 'https://shared.fastly.steamstatic.com/store_item_assets/';
-  const PAGE_SIZE = 24;         // jeux affichés par page
+  const BATCH = 24;             // jeux ajoutés à chaque chargement
+  const AUTO = 120;             // jeux chargés tout seuls avant le bouton « Voir plus de jeux »
+  const HOT_FIRST = 12;         // affiches visibles au départ dans « Les plus chaudes du moment »
+  const VOTES = [50, 500, 5000]; // choix du nombre minimum d'avis
   const VISIBLE_GENRES = 14;    // genres affichés avant « + de genres »
   const MAX_PRICE = 30;
   const STORE = 'https://store.steampowered.com/';
@@ -67,7 +70,7 @@
     bars: $('#bars'), ticker: $('#ticker'), hot: $('#hot'), rail: $('#rail'),
     q: $('#q'), price: $('#price'), priceMin: $('#priceMin'), priceOut: $('#priceOut'), disc: $('#disc'), discOut: $('#discOut'),
     sortBox: $('#sortBox'), sortBtn: $('#sortBtn'), sortMenu: $('#sortMenu'), genres: $('#genres'), count: $('#count'), progress: $('#progress'), reset: $('#reset'),
-    grid: $('#grid'), pager: $('#pager'), empty: $('#empty'), fail: $('#fail'), failText: $('#failText'),
+    grid: $('#grid'), more: $('#more'), moreBtn: $('#moreBtn'), moreText: $('#moreText'), hotMore: $('#hotMore'), hotLess: $('#hotLess'), empty: $('#empty'), fail: $('#fail'), failText: $('#failText'),
     barAnchor: $('#barAnchor'), footTime: $('#footTime'), deals: $('#offres'),
     emptyTitle: $('#emptyTitle'), emptyText: $('#emptyText'), favChip: $('#favChip'), filtersBtn: $('#filtersBtn'), newChip: $('#newChip'), newCount: $('#newCount'), favCount: $('#favCount'),
     accountBtn: $('#accountBtn'), accountAvatar: $('#accountAvatar'), accountLabel: $('#accountLabel'),
@@ -82,10 +85,10 @@
   const EMPTY_DEFAULT = { title: els.emptyTitle.textContent, text: els.emptyText.textContent };
 
   const state = {
-    all: [], received: 0, total: 0, done: false, version: 0, updatedAt: 0, stats: null, goal: 0,
-    q: '', minPrice: 0, maxPrice: MAX_PRICE, minDisc: 0, minRev: 0, plats: new Set(), modes: new Set(), genres: new Set(), sorts: ['pop'],
+    all: [], received: 0, total: 0, done: false, version: 0, updatedAt: 0, stats: null,
+    q: '', minPrice: 0, maxPrice: MAX_PRICE, minDisc: 0, minRev: 0, minVotes: 0, plats: new Set(), modes: new Set(), genres: new Set(), sorts: ['pop'],
     onlyFavs: false, onlyNew: false, newCount: 0,
-    view: [], page: 1,
+    view: [], shown: 0, limit: AUTO,
   };
 
   /* ------------------------------------------------------------------ outils */
@@ -172,15 +175,15 @@
     const left = timeLeft(item);
     const ends = (left ? `<span class="card__ends${left.soon ? ' is-soon' : ''}">${left.text}</span>` : '')
       + (item.isNew ? `<span class="card__new">${L('Nouveau', 'New')}</span>` : '');
-    const label = L(`${item.t} : ${final} au lieu de ${eur(item.o)}, réduction de ${item.d} %${left ? `, ${left.text}` : ''}. Ouvrir sur Steam.`,
-      `${item.t}: ${final} instead of ${eur(item.o)}, ${item.d}% off${left ? `, ${left.text}` : ''}. Open on Steam.`);
+    const label = L(`${item.t} : ${final} au lieu de ${eur(item.o)}, réduction de ${item.d} %${left ? `, ${left.text}` : ''}. Voir la fiche.`,
+      `${item.t}: ${final} instead of ${eur(item.o)}, ${item.d}% off${left ? `, ${left.text}` : ''}. See details.`);
     const fav = account.favs.has(item.a);
-    // La carte entière est un lien vers Steam ; le cœur est un bouton à part, posé par-dessus.
+    // Un clic ouvre la fiche ; le lien Steam reste là pour le clic molette. Le cœur est un bouton à part, posé par-dessus.
     // Prix le plus bas connu (k) : présent seulement si le prix a déjà bougé depuis le début du suivi.
     const low = item.k ? (item.f <= item.k ? L('au plus bas', 'lowest yet') : `min ${eur(item.k)}`) : '';
     return `<article class="card${low ? ' card--low' : ''}${mode ? ` card--${mode}` : ''}${item.d >= 85 ? ' card--blaze' : ''}"`
       + ` style="--heat:${h.c};--ink-on:${h.ink};--k:${(item.d / 100).toFixed(2)};--i:${i}"><div class="card__in">`
-      + `<a class="card__link" href="${esc(storeURL(item))}" target="_blank" rel="noopener" title="${esc(item.t)}" aria-label="${esc(label)}">`
+      + `<a class="card__link" href="${esc(storeURL(item))}" target="_blank" rel="noopener" data-open="${item.a}" aria-expanded="false" title="${esc(item.t)}" aria-label="${esc(label)}">`
       + `<span class="card__top"><span class="card__media">${artImg(item)}</span>${ends}<span class="card__pct">−${item.d}<small>%</small></span></span>`
       + `<span class="card__body"><span class="card__title">${esc(item.t)}</span>${review}`
       + `<span class="card__foot"><span class="price"><s>${eur(item.o)}</s><b>${final}</b></span><span class="plats">${plats}</span></span></span></a>`
@@ -192,9 +195,9 @@
 
   function posterHTML(item, i) {
     const h = heat(item.d);
-    const label = L(`Numéro ${i + 1} : ${item.t}, ${eur(item.f)} au lieu de ${eur(item.o)}, réduction de ${item.d} %. Ouvrir sur Steam.`,
-      `Number ${i + 1}: ${item.t}, ${eur(item.f)} instead of ${eur(item.o)}, ${item.d}% off. Open on Steam.`);
-    return `<a class="poster" href="${esc(storeURL(item))}" target="_blank" rel="noopener" title="${esc(item.t)}" aria-label="${esc(label)}"`
+    const label = L(`Numéro ${i + 1} : ${item.t}, ${eur(item.f)} au lieu de ${eur(item.o)}, réduction de ${item.d} %. Voir la fiche.`,
+      `Number ${i + 1}: ${item.t}, ${eur(item.f)} instead of ${eur(item.o)}, ${item.d}% off. See details.`);
+    return `<a class="poster" href="${esc(storeURL(item))}" target="_blank" rel="noopener" data-open="${item.a}" aria-expanded="false" title="${esc(item.t)}" aria-label="${esc(label)}"`
       + ` style="--heat:${h.c};--ink-on:${h.ink};--i:${i}"><span class="poster__in">`
       + `<img src="${esc(art(item, item.v))}" alt="" decoding="async">`
       + `<span class="poster__shade"></span><span class="poster__rank">${i + 1}</span><span class="poster__pct">${pct(item.d)}</span>`
@@ -245,11 +248,11 @@
     els.sortBtn.setAttribute('aria-expanded', open);
   }
 
-  const isFiltered = () => Boolean(state.q || state.minPrice || state.maxPrice < MAX_PRICE || state.minDisc || state.minRev
+  const isFiltered = () => Boolean(state.q || state.minPrice || state.maxPrice < MAX_PRICE || state.minDisc || state.minRev || state.minVotes
     || state.plats.size || state.modes.size || state.genres.size || state.onlyFavs || state.onlyNew);
 
   /* ------------------------------------------------------------------ filtres dans l'adresse, partage */
-  const URL_KEYS = ['q', 'prixmin', 'prix', 'mode', 'promo', 'avis', 'tri', 'plat', 'genre', 'page'];
+  const URL_KEYS = ['q', 'prixmin', 'prix', 'mode', 'promo', 'avis', 'votes', 'tri', 'plat', 'genre', 'page'];
 
   // Les filtres en cours, sous la forme qu'ils prennent dans l'adresse (les favoris, personnels, n'y vont pas).
   function filterParams() {
@@ -259,6 +262,7 @@
     if (state.maxPrice < MAX_PRICE) params.set('prix', state.maxPrice);
     if (state.minDisc) params.set('promo', state.minDisc);
     if (state.minRev) params.set('avis', state.minRev);
+    if (state.minVotes) params.set('votes', state.minVotes);
     if (!popOnly()) params.set('tri', state.sorts.join(','));
     if (state.modes.size) params.set('mode', [...state.modes].join(''));
     if (state.plats.size) params.set('plat', [...state.plats].join(''));
@@ -271,7 +275,6 @@
     const url = new URL(location.href);
     for (const key of URL_KEYS) url.searchParams.delete(key);
     for (const [key, value] of filterParams()) url.searchParams.set(key, value);
-    if (state.page > 1) url.searchParams.set('page', state.page);
     try { history.replaceState(history.state, '', url); } catch { /* adresse figée : tant pis */ }
   }
 
@@ -286,6 +289,7 @@
     state.minPrice = num('prixmin', 0, state.maxPrice - 1, 0);
     state.minDisc = Math.round(num('promo', 0, 90, 0) / 5) * 5;
     state.minRev = [70, 85, 95].includes(+params.get('avis')) ? +params.get('avis') : 0;
+    state.minVotes = VOTES.includes(+params.get('votes')) ? +params.get('votes') : 0;
     const asked = [...new Set((params.get('tri') || '').split(','))].filter(key => Object.hasOwn(sorters, key));
     if (asked.length) state.sorts = asked;
     for (const key of params.get('plat') || '') if ('mld'.includes(key)) state.plats.add(key);
@@ -296,7 +300,6 @@
       else if (+id === 1685) state.modes.add('c');
       else if (+id === 3859) state.modes.add('m');
     }
-    state.page = num('page', 1, 99999, 1);
 
     els.q.value = state.q;
     els.price.value = state.maxPrice;
@@ -304,9 +307,12 @@
     els.disc.value = state.minDisc;
     $(`#rev${state.minRev}`).checked = true;
     paintSort();
+    paintVotes();
     $$('[data-mode]').forEach(chip => chip.setAttribute('aria-pressed', state.modes.has(chip.dataset.mode)));
     $$('[data-plat]').forEach(chip => chip.setAttribute('aria-pressed', state.plats.has(chip.dataset.plat)));
   }
+
+  const paintVotes = () => $$('[data-votes]').forEach(chip => chip.setAttribute('aria-pressed', +chip.dataset.votes === state.minVotes));
 
   // Sur téléphone : la feuille de partage du système. Ailleurs : le lien est copié.
   async function share(text, url) {
@@ -348,6 +354,7 @@
       if (state.onlyFavs && !account.favs.has(item.a)) continue;
       if (state.onlyNew && !item.isNew) continue;
       if (state.minRev && (!item.n || item.s < state.minRev)) continue;
+      if (state.minVotes && item.n < state.minVotes) continue;
       if (modes.length && !modes.every(m => (item.m || '').includes(m))) continue;
       if (plats.length && !plats.every(p => item.p.includes(p))) continue;
       if (genres.length && !genres.every(g => item.g.includes(g))) continue;
@@ -358,51 +365,100 @@
     state.view = out;
   }
 
-  /* ------------------------------------------------------------------ grille et pages */
-  const pageCount = () => Math.max(1, Math.ceil(state.view.length / PAGE_SIZE));
+  /* ------------------------------------------------------------------ grille qui se déroule
+     Les jeux arrivent par lots quand on approche du bas. Les cartes loin de l'écran sont vidées,
+     leur place reste réservée, et elles se remplissent à nouveau quand on revient. */
+  const cardItem = new WeakMap();
 
-  function renderGrid({ quick = false } = {}) {
-    state.page = Math.min(Math.max(1, state.page), pageCount());
-    const start = (state.page - 1) * PAGE_SIZE;
-    els.grid.innerHTML = state.view.slice(start, start + PAGE_SIZE)
-      .map((item, i) => cardHTML(item, i, quick ? '' : 'intro')).join('');
-    renderPager();
+  function restCard(card, height) {
+    if (card.classList.contains('is-rest') || card.contains(document.activeElement)) return;
+    card.style.height = `${height}px`;
+    card.classList.add('is-rest');
+    card.classList.remove('card--intro');
+    card.innerHTML = '';
   }
 
-  // Numéros proposés : la première page, la dernière, et les voisines de la page affichée.
-  function renderPager() {
-    const pages = pageCount(), current = state.page;
-    els.pager.hidden = pages < 2;
-    if (pages < 2) { els.pager.innerHTML = ''; return; }
-    const narrow = innerWidth < 560;
-    const reach = narrow ? 1 : 2;
-    const previousLabel = L('Précédent', 'Previous'), nextLabel = L('Suivant', 'Next');
-    const wanted = new Set([1, pages]);
-    for (let p = current - reach; p <= current + reach; p++) if (p >= 1 && p <= pages) wanted.add(p);
-    let html = `<button type="button" class="pager__btn pager__btn--step" data-page="${current - 1}"${current === 1 ? ' disabled' : ''} aria-label="${previousLabel}">←${narrow ? '' : ` ${previousLabel}`}</button>`;
-    let previous = 0;
-    for (const p of [...wanted].sort((a, b) => a - b)) {
-      if (p - previous > 1) html += '<span class="pager__gap" aria-hidden="true">…</span>';
-      html += `<button type="button" class="pager__btn" data-page="${p}" aria-label="Page ${p}"${p === current ? ' aria-current="page"' : ''}>${int(p)}</button>`;
-      previous = p;
+  function wakeCard(card) {
+    if (!card.classList.contains('is-rest')) return;
+    const box = document.createElement('template');
+    box.innerHTML = cardHTML(cardItem.get(card), 0, '');
+    card.replaceChildren(...box.content.firstChild.childNodes);
+    card.classList.remove('is-rest');
+    card.style.height = '';
+    if (card.classList.contains('is-open')) {       // sa fiche est restée ouverte : on la relie au nouveau lien
+      fiche.link = $('[data-open]', card);
+      fiche.link.setAttribute('aria-expanded', 'true');
     }
-    html += `<button type="button" class="pager__btn pager__btn--step" data-page="${current + 1}"${current === pages ? ' disabled' : ''} aria-label="${nextLabel}">${narrow ? '' : `${nextLabel} `}→</button>`;
-    html += `<p class="pager__info">Page ${int(current)} ${L('sur', 'of')} ${int(pages)}</p>`;
-    els.pager.innerHTML = html;
   }
 
-  // Changer de page : on affiche les jeux de cette page et on remonte au début de la liste.
-  function goToPage(page) {
-    state.moved = true;
-    state.page = page;
-    renderGrid();
-    writeURL();
-    window.scrollTo({ top: window.scrollY + els.barAnchor.getBoundingClientRect().top - 4, behavior: 'instant' });
+  const near = new IntersectionObserver(entries => {
+    for (const { target, isIntersecting, boundingClientRect } of entries) {
+      if (!target.isConnected) continue;
+      if (isIntersecting) wakeCard(target); else restCard(target, boundingClientRect.height);
+    }
+  }, { rootMargin: '2400px 0px' });
+
+  function addCards(count, mode = '') {
+    const items = state.view.slice(state.shown, state.shown + count);
+    const box = document.createElement('template');
+    box.innerHTML = items.map((item, i) => cardHTML(item, i, mode)).join('');
+    [...box.content.children].forEach((card, i) => { cardItem.set(card, items[i]); near.observe(card); });
+    els.grid.append(box.content);
+    state.shown += items.length;
   }
-  els.pager.addEventListener('click', e => {
-    const button = e.target.closest('[data-page]');
-    if (button && !button.disabled) goToPage(+button.dataset.page);
+
+  // keep : même nombre de jeux affichés et fiche ouverte conservée (nouveau relevé) ; sinon la liste repart du début.
+  function renderGrid({ quick = false, keep = false } = {}) {
+    const reopen = keep && fiche.from === 'grid' ? fiche.id : 0;
+    if (fiche.from === 'grid' && !keep) closeFiche();
+    const count = keep ? Math.max(BATCH, state.shown) : BATCH;
+    if (!keep) state.limit = AUTO;
+    near.disconnect();
+    state.shown = 0;
+    els.grid.innerHTML = '';
+    addCards(count, quick ? '' : 'intro');
+    if (reopen) {
+      const link = $(`[data-open="${reopen}"]`, els.grid);
+      if (link) { fiche.link = link; placeFiche(); } else closeFiche();
+    }
+    paintMore();
+  }
+
+  function paintMore() {
+    const total = state.view.length, left = total - state.shown;
+    els.more.hidden = total <= BATCH;
+    els.moreBtn.hidden = left <= 0 || state.shown < state.limit;
+    els.moreText.textContent = left > 0
+      ? L(`${int(state.shown)} jeux affichés sur ${int(total)}`, `${int(state.shown)} of ${int(total)} games shown`)
+      : L('Tu as tout vu.', 'That’s everything.');
+    tail.unobserve(els.more);          // réarme l'observateur : il se redéclenche si le bas est encore proche
+    if (left > 0 && els.moreBtn.hidden) tail.observe(els.more);
+  }
+
+  const tail = new IntersectionObserver(entries => {
+    if (!entries.at(-1).isIntersecting || state.shown >= state.limit || state.shown >= state.view.length) return;
+    addCards(BATCH);
+    paintMore();
+  }, { rootMargin: '1200px 0px' });
+
+  els.moreBtn.addEventListener('click', () => {
+    const last = state.shown;
+    state.limit = state.shown + AUTO;
+    addCards(BATCH);
+    paintMore();
+    $$('.card', els.grid)[last]?.querySelector('[data-open]')?.focus({ preventScroll: true });
   });
+
+  // Fenêtre redimensionnée : les places réservées prennent la hauteur actuelle d'une carte, la fiche se replace.
+  let gridWidth = 0;
+  new ResizeObserver(([entry]) => {
+    const width = Math.round(entry.contentRect.width);
+    if (width === gridWidth) return;
+    gridWidth = width;
+    const live = $('.card:not(.is-rest)', els.grid);
+    if (live) for (const card of $$('.card.is-rest', els.grid)) card.style.height = `${live.offsetHeight}px`;
+    if (fiche.from) placeFiche();
+  }).observe(els.grid);
 
   /* Après un changement de filtre, on revient au début de la liste si on était plus bas. */
   function snapToList() {
@@ -410,11 +466,9 @@
     if (top < 0) window.scrollTo({ top: window.scrollY + top - 4, behavior: 'instant' });
   }
 
-  // keep : on reste sur la page affichée ; sinon un changement de filtre ramène à la page 1.
   function refresh({ quick = false, keep = false, snap = true } = {}) {
     applyFilters();
-    if (!keep) state.page = 1;
-    renderGrid({ quick });
+    renderGrid({ quick, keep });
     syncUI();
     writeURL();
     if (snap) snapToList();
@@ -528,7 +582,7 @@
   }
 
   function resetFilters() {
-    Object.assign(state, { q: '', minPrice: 0, maxPrice: MAX_PRICE, minDisc: 0, minRev: 0, onlyFavs: false, onlyNew: false });
+    Object.assign(state, { q: '', minPrice: 0, maxPrice: MAX_PRICE, minDisc: 0, minRev: 0, minVotes: 0, onlyFavs: false, onlyNew: false });
     state.plats.clear();
     state.modes.clear();
     state.genres.clear();
@@ -612,6 +666,13 @@
       refresh();
     }));
 
+    $$('[data-votes]').forEach(chip => chip.addEventListener('click', () => {
+      const votes = +chip.dataset.votes;
+      state.minVotes = state.minVotes === votes ? 0 : votes;       // un second clic retire le réglage
+      paintVotes();
+      refresh();
+    }));
+
     $$('[data-plat]').forEach(chip => chip.addEventListener('click', () => {
       const key = chip.dataset.plat, on = !state.plats.has(key);
       state.plats[on ? 'add' : 'delete'](key);
@@ -643,6 +704,13 @@
     $('#resetEmpty').addEventListener('click', resetFilters);
     $('#retry').addEventListener('click', load);
 
+    els.hotMore.addEventListener('click', moreHot);
+    els.hotLess.addEventListener('click', () => {
+      renderHot();
+      els.hot.scrollIntoView({ behavior: 'instant', block: 'start' });
+      els.hotMore.focus({ preventScroll: true });
+    });
+
     const slide = dir => els.rail.scrollBy({ left: dir * els.rail.clientWidth * .8, behavior: reduceMotion.matches ? 'auto' : 'smooth' });
     $('#railPrev').addEventListener('click', () => slide(-1));
     $('#railNext').addEventListener('click', () => slide(1));
@@ -650,20 +718,43 @@
     // « / » place le curseur dans la recherche
     addEventListener('keydown', e => {
       if (e.key !== '/' || e.ctrlKey || e.metaKey || e.altKey) return;
-      if (els.auth.open || histoBox.open || /^(INPUT|TEXTAREA|SELECT)$/.test(document.activeElement.tagName)) return;
+      if (els.auth.open || /^(INPUT|TEXTAREA|SELECT)$/.test(document.activeElement.tagName)) return;
       e.preventDefault();
       els.q.focus();
     });
   }
 
   /* ------------------------------------------------------------------ sélection et bandeau */
-  function renderHot() {
+  // Candidats, du meilleur au moins bon : grosse réduction, très bons avis, beaucoup d'avis. Ceux déjà affichés sont écartés.
+  function hotPicks() {
     const score = item => (item.d / 100) ** 2 * item.w * Math.log10(item.n + 10);
-    const picks = state.all.filter(item => item.v && item.d >= 50 && item.s >= 85 && item.n >= 2000)
-      .sort((a, b) => score(b) - score(a)).slice(0, 12);
+    const there = new Set($$('[data-open]', els.rail).map(link => +link.dataset.open));
+    return state.all.filter(item => item.v && item.d >= 50 && item.s >= 85 && item.n >= 2000 && !there.has(item.a))
+      .sort((a, b) => score(b) - score(a));
+  }
+
+  function renderHot() {
+    if (fiche.from === 'rail') closeFiche();
+    els.rail.innerHTML = '';
+    els.rail.classList.remove('is-open');
+    els.hot.classList.remove('is-open');
+    const picks = hotPicks();
     els.hot.hidden = picks.length < 4;
-    els.rail.innerHTML = picks.map(posterHTML).join('');
+    els.rail.innerHTML = picks.slice(0, HOT_FIRST).map(posterHTML).join('');
     els.rail.scrollLeft = 0;
+    els.hotMore.hidden = picks.length <= HOT_FIRST;
+    els.hotLess.hidden = true;
+  }
+
+  function moreHot() {
+    const picks = hotPicks(), start = $$('.poster', els.rail).length;
+    if (fiche.from === 'rail') closeFiche();
+    els.rail.classList.add('is-open');
+    els.hot.classList.add('is-open');
+    els.rail.insertAdjacentHTML('beforeend', picks.slice(0, BATCH).map((item, i) => posterHTML(item, start + i)).join(''));
+    for (const poster of $$('.poster', els.rail).slice(start)) poster.style.setProperty('--i', 0);
+    els.hotMore.hidden = picks.length <= BATCH;
+    els.hotLess.hidden = false;
   }
 
   function renderTicker() {
@@ -753,20 +844,17 @@
     const fresh = state.done ? markNew() : 0;
     if (first) {
       buildChips();
-      if (!state.done && !state.goal) state.goal = state.page;       // page demandée, peut-être au-delà des premiers jeux
-      refresh({ snap: false, keep: true });     // keep : la page demandée dans l'adresse est respectée
+      refresh({ snap: false });
     } else if (popOnly() && els.grid.querySelector('.card')) {
-      applyFilters();          // les nouvelles offres s'ajoutent à la suite : la page affichée ne bouge pas
+      applyFilters();          // les nouvelles offres s'ajoutent à la suite : les cartes affichées ne bougent pas
       syncUI();
-      if (fresh || els.grid.querySelectorAll('.card').length < PAGE_SIZE) renderGrid({ quick: true });
-      else renderPager();
+      if (fresh || state.shown < BATCH) renderGrid({ quick: true, keep: true });
+      else paintMore();
     } else {
       refresh({ quick: true, keep: true, snap: false });
     }
     if (state.done) {
       if (!first) buildChips();
-      if (state.goal > state.page && !state.moved) { state.page = state.goal; renderGrid({ quick: true }); writeURL(); }
-      state.goal = 0;
     }
     if ((state.done || state.stats) && !started) {
       renderHot();
@@ -1039,6 +1127,7 @@
     const onSale = account.favs.size ? state.all.reduce((n, item) => n + (account.favs.has(item.a) ? 1 : 0), 0) : 0;
     els.favCount.textContent = onSale;
     els.menuFavCount.textContent = onSale;
+    paintFicheFav();
     for (const button of $$('.card__fav', els.grid)) {
       const on = account.favs.has(+button.dataset.fav);
       button.setAttribute('aria-pressed', on);
@@ -1136,47 +1225,35 @@
   /* ------------------------------------------------------------------ historique des prix
      historique/N.json (N = numéro du jeu modulo 256) contient une ligne par changement :
      [jour depuis 1970, prix en centimes (0 = hors promo), prix normal]. Voir historique.py. */
-  const histoBox = $('#histo'), histoBody = $('#histoBody');
-  let histoAsked = 0;
   const dayDate = day => new Date(day * 864e5);
   const dayText = (day, opts = { day: 'numeric', month: 'long', year: 'numeric' }) => dayDate(day).toLocaleDateString(LOCALE, { ...opts, timeZone: 'UTC' });
 
-  async function showHistory(appid) {
-    const item = state.all.find(entry => entry.a === appid);
-    if (!item) return;
-    histoAsked = appid;
-    $('#histoTitle').textContent = item.t;
-    histoBody.innerHTML = `<p class="histo__note">${L('Chargement…', 'Loading…')}</p>`;
-    histoBox.showModal();
+  async function loadHistory(item, box) {
+    let html = `<p class="histo__note">${L('L’historique de ce jeu n’est pas disponible pour le moment.', 'This game’s history isn’t available right now.')}</p>`;
     try {
-      const response = await fetch(`historique/${appid % 256}.json`, { cache: 'no-cache' });
+      const response = await fetch(`historique/${item.a % 256}.json`, { cache: 'no-cache' });
       if (!response.ok) throw new Error(`HTTP ${response.status}`);
-      const data = await response.json();
-      if (histoAsked !== appid) return;          // un autre jeu a été ouvert entre-temps
-      const rows = data.jeux[appid];
-      if (!rows) throw new Error('jeu absent');
-      histoBody.innerHTML = historyHTML(rows, item);
-    } catch {
-      if (histoAsked === appid) histoBody.innerHTML = `<p class="histo__note">${L('L’historique de ce jeu n’est pas disponible pour le moment.', 'This game’s history isn’t available right now.')}</p>`;
-    }
+      const rows = (await response.json()).jeux[item.a];
+      if (rows) html = historyHTML(rows);
+    } catch { /* réseau coupé ou fichier absent : message ci-dessus */ }
+    if (box.isConnected) box.innerHTML = html;       // un autre jeu a pu être ouvert entre-temps
   }
 
-  function historyHTML(rows, item) {
+  function historyHTML(rows) {
     const today = Math.floor(Date.now() / 864e5), start = rows[0][0];
     const sales = rows.filter(row => row[1]);
     const best = sales.reduce((a, b) => (b[1] < a[1] ? b : a));
+    const short = { day: 'numeric', month: 'short', year: 'numeric' };
     const stat = (label, value, extra) => `<div><dt>${label}</dt><dd>${value}</dd><small>${extra}</small></div>`;
-    const stats = `<dl class="histo__stats">${stat(L('Prix actuel', 'Current price'), eur(item.f), pct(item.d))}`
-      + `${stat(L('Plus bas relevé', 'Lowest recorded'), eur(best[1]), dayText(best[0], { day: 'numeric', month: 'short', year: 'numeric' }))}`
-      + `${stat(L('Prix normal', 'Regular price'), eur(item.o), L('hors promo', 'off sale'))}</dl>`;
-    const since = `<p class="histo__note">${L(`Prix suivis par Sous 30 depuis le ${dayText(start)}.`, `Prices tracked by Sous 30 since ${dayText(start)}.`)}`;
+    const stats = `<dl class="histo__stats">${stat(L('Plus bas relevé', 'Lowest recorded'), eur(best[1]), L(`le ${dayText(best[0], short)}`, `on ${dayText(best[0], short)}`))}`
+      + `${stat(L('Suivi depuis', 'Tracked since'), dayText(start, { day: 'numeric', month: 'short' }), dayText(start, { year: 'numeric' }))}</dl>`;
     if (rows.length < 2) {
-      return `${stats}<p class="histo__first">${L('Le prix n’a pas encore changé. La courbe apparaîtra au prochain changement.', 'The price hasn’t changed yet. The chart will appear at the next change.')}</p>${since}</p>`;
+      return `${stats}<p class="histo__first">${L('Le prix n’a pas encore changé. La courbe apparaîtra au prochain changement.', 'The price hasn’t changed yet. The chart will appear at the next change.')}</p>`;
     }
     const list = [...rows].reverse().map(([day, price, normal]) => `<li><span>${dayText(day)}</span>${price
       ? `<b>${eur(price)}</b><em>${pct((1 - price / normal) * 100)}</em>`
       : `<i>${L('fin de la promo', 'sale ended')}</i>`}</li>`).join('');
-    return `${stats}${historyChart(rows, today)}<ul class="histo__list">${list}</ul>${since} ${L('Seules les promos à moins de 30 € sont suivies.', 'Only deals under €30 are tracked.')}</p>`;
+    return `${stats}${historyChart(rows, today)}<ul class="histo__list">${list}</ul><p class="histo__note">${L('Seules les promos à moins de 30 € sont suivies.', 'Only deals under €30 are tracked.')}</p>`;
   }
 
   // Courbe en marches : un prix reste valable jusqu'au changement suivant. Hors promo : trait pointillé au prix normal.
@@ -1201,12 +1278,105 @@
       + `<text x="${left}" y="${H - 5}">${dayText(first, short)}</text><text x="${W - right}" y="${H - 5}" text-anchor="end">${L('aujourd’hui', 'today')}</text></svg>`;
   }
 
-  $('#histoClose').addEventListener('click', () => histoBox.close());
-  histoBox.addEventListener('click', e => {         // clic à côté de la fenêtre : on la ferme
-    if (e.target !== histoBox) return;
-    const box = histoBox.getBoundingClientRect();
-    if (e.clientX < box.left || e.clientX > box.right || e.clientY < box.top || e.clientY > box.bottom) histoBox.close();
-  });
+  /* ------------------------------------------------------------------ fiche d'un jeu
+     Un seul panneau pour tout le site : il se glisse sous la rangée du jeu cliqué. */
+  const fiche = { box: null, id: 0, from: '', link: null };
+  const MODES = { s: ['Solo', 'Solo'], m: ['Multijoueur', 'Multiplayer'], c: ['Coop', 'Co-op'] };
+  const SYSTEMS = { w: 'Windows', m: 'macOS', l: 'Linux', d: 'Steam Deck' };
+
+  function ficheHTML(item) {
+    const grade = EN ? REVIEW_EN[String(item.l).toLowerCase()] || item.l : cap(item.l);
+    const left = timeLeft(item);
+    const row = (label, value) => (value ? `<div><dt>${label}</dt><dd>${value}</dd></div>` : '');
+    const names = (letters, map) => [...(letters || '')].map(key => map[key]).filter(Boolean);
+    const genres = item.g.map(id => GENRES.get(id)).filter(Boolean);
+    const end = item.z ? new Date(item.z * 1000).toLocaleString(LOCALE, { day: 'numeric', month: 'long', hour: '2-digit', minute: '2-digit' }) : '';
+    return `<button type="button" class="fiche__close" data-close aria-label="${L('Fermer la fiche', 'Close details')}"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button>`
+      + `<div class="fiche__art">${artImg(item)}</div>`
+      + `<div class="fiche__main"><h3>${esc(item.t)}</h3>`
+      + `<p class="fiche__price"><span class="fiche__pct">${pct(item.d)}</span><b>${item.f ? eur(item.f) : L('Gratuit', 'Free')}</b><s>${eur(item.o)}</s><em>${L('tu économises', 'you save')} ${eur(item.e)}</em></p>`
+      + `<div class="fiche__acts"><a class="btn" href="${esc(storeURL(item))}" target="_blank" rel="noopener">${L('Voir sur Steam', 'View on Steam')}</a>`
+      + `<button type="button" class="fiche__act fiche__fav" data-fav="${item.a}">${HEART}<span></span></button>`
+      + `<button type="button" class="fiche__act" data-share="${item.a}">${SHARE}<span>${L('Partager', 'Share')}</span></button></div>`
+      + `<dl class="fiche__facts">${row(L('Avis', 'Reviews'), item.c ? `${esc(grade)} · ${item.s}${L(' %', '%')} ${L('sur', 'of')} ${int(item.n)}` : L('Pas encore assez d’avis', 'Not enough reviews yet'))}`
+      + row(L('Fin de la promo', 'Sale ends'), left && `${end} (${left.text})`)
+      + row(L('Sortie', 'Released'), item.y > 0 && dayText(item.y))
+      + row(L('Genres', 'Genres'), genres.join(', '))
+      + row(L('Se joue en', 'Play modes'), names(item.m, MODES).map(pair => L(...pair)).join(', '))
+      + row(L('Compatible', 'Runs on'), names(item.p, SYSTEMS).join(', ')) + '</dl></div>'
+      + `<div class="fiche__histo histo"><h4>${L('Historique des prix', 'Price history')}</h4><div data-histo aria-live="polite"><p class="histo__note">${L('Chargement…', 'Loading…')}</p></div></div>`;
+  }
+
+  // Sous la dernière carte de la même rangée, ou sous le carrousel s'il est replié.
+  function placeFiche() {
+    const { box, link } = fiche;
+    box.remove();
+    const cell = link.closest('.card') || link;
+    if (fiche.from === 'rail' && !els.rail.classList.contains('is-open')) els.rail.after(box);
+    else {
+      let last = cell;
+      while (last.nextElementSibling && Math.abs(last.nextElementSibling.offsetTop - cell.offsetTop) < 4) last = last.nextElementSibling;
+      last.after(box);
+    }
+    cell.classList.add('is-open');
+    link.setAttribute('aria-expanded', 'true');
+  }
+
+  function openFiche(appid, link) {
+    const item = state.all.find(entry => entry.a === appid);
+    if (!item) return;
+    closeFiche();
+    const box = document.createElement('section');
+    box.className = 'fiche';
+    box.tabIndex = -1;
+    box.setAttribute('aria-label', item.t);
+    box.style.setProperty('--heat', heat(item.d).c);
+    box.style.setProperty('--ink-on', heat(item.d).ink);
+    box.innerHTML = ficheHTML(item);
+    Object.assign(fiche, { box, id: appid, from: els.rail.contains(link) ? 'rail' : 'grid', link });
+    placeFiche();
+    paintFicheFav();
+    box.focus({ preventScroll: true });
+    box.scrollIntoView({ behavior: reduceMotion.matches ? 'auto' : 'smooth', block: 'nearest' });
+    loadHistory(item, $('[data-histo]', box));
+  }
+
+  function closeFiche({ focus = false } = {}) {
+    if (!fiche.from) return;
+    const { box, link } = fiche;
+    box.remove();
+    (link.closest('.card') || link).classList.remove('is-open');
+    link.setAttribute('aria-expanded', 'false');
+    Object.assign(fiche, { box: null, id: 0, from: '', link: null });
+    if (focus && link.isConnected) link.focus({ preventScroll: true });
+  }
+
+  function paintFicheFav() {
+    const button = fiche.box && $('.fiche__fav', fiche.box);
+    if (!button) return;
+    const on = account.favs.has(fiche.id);
+    button.setAttribute('aria-pressed', on);
+    $('span', button).textContent = on ? L('Dans tes favoris', 'In your favourites') : L('Ajouter aux favoris', 'Add to favourites');
+  }
+
+  function bindFiche() {
+    document.addEventListener('click', e => {
+      if (fiche.box && fiche.box.contains(e.target)) {
+        const fav = e.target.closest('[data-fav]'), shared = e.target.closest('[data-share]');
+        if (e.target.closest('[data-close]')) closeFiche({ focus: true });
+        else if (fav) toggleFav(+fav.dataset.fav, fav);
+        else if (shared) shareGame(+shared.dataset.share);
+        return;
+      }
+      const link = e.target.closest('[data-open]');
+      if (!link || e.ctrlKey || e.metaKey || e.shiftKey || e.altKey) return;     // nouvel onglet demandé : lien Steam normal
+      e.preventDefault();
+      if (fiche.link === link) closeFiche({ focus: true }); else openFiche(+link.dataset.open, link);
+    });
+    addEventListener('keydown', e => {
+      if (e.key === 'Escape' && fiche.from && els.sortMenu.hidden && !els.auth.open && e.target !== els.q) closeFiche({ focus: true });
+    });
+  }
 
   function bindAccount() {
     els.accountBtn.addEventListener('click', () => { if (account.id) els.menu.togglePopover(); else openAuth(); });
@@ -1243,7 +1413,7 @@
       const shareButton = e.target.closest('.card__share');
       if (shareButton) return shareGame(+shareButton.dataset.share);
       const histButton = e.target.closest('.card__hist');
-      if (histButton) showHistory(+histButton.dataset.hist);
+      if (histButton) openFiche(+histButton.dataset.hist, $('[data-open]', histButton.closest('.card')));
     });
 
     els.authSwitch.addEventListener('click', () => { setAuthMode(!authSignup); els.authName.focus(); });
@@ -1420,6 +1590,7 @@
   paintDials();
   bindControls();
   bindAccount();
+  bindFiche();
   // Bouton de langue : il propose l'autre langue, retient le choix et recharge la page.
   {
     const other = EN ? 'fr' : 'en', button = $('#langBtn');
