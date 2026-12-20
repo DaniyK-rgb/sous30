@@ -175,7 +175,9 @@
       `${item.t}: ${final} instead of ${eur(item.o)}, ${item.d}% off${left ? `, ${left.text}` : ''}. Open on Steam.`);
     const fav = account.favs.has(item.a);
     // La carte entière est un lien vers Steam ; le cœur est un bouton à part, posé par-dessus.
-    return `<article class="card${mode ? ` card--${mode}` : ''}${item.d >= 85 ? ' card--blaze' : ''}"`
+    // Prix le plus bas connu (k) : présent seulement si le prix a déjà bougé depuis le début du suivi.
+    const low = item.k ? (item.f <= item.k ? L('au plus bas', 'lowest yet') : `min ${eur(item.k)}`) : '';
+    return `<article class="card${low ? ' card--low' : ''}${mode ? ` card--${mode}` : ''}${item.d >= 85 ? ' card--blaze' : ''}"`
       + ` style="--heat:${h.c};--ink-on:${h.ink};--k:${(item.d / 100).toFixed(2)};--i:${i}"><div class="card__in">`
       + `<a class="card__link" href="${STORE}${esc(item.u)}/" target="_blank" rel="noopener" title="${esc(item.t)}" aria-label="${esc(label)}">`
       + `<span class="card__top"><span class="card__media">${artImg(item)}</span>${ends}<span class="card__pct">−${item.d}<small>%</small></span></span>`
@@ -183,6 +185,7 @@
       + `<span class="card__foot"><span class="price"><s>${eur(item.o)}</s><b>${final}</b></span><span class="plats">${plats}</span></span></span></a>`
       + `<button type="button" class="card__fav" data-fav="${item.a}" aria-pressed="${fav}" aria-label="${esc(favLabel(item.t, fav))}">${HEART}</button>`
       + `<button type="button" class="card__share" data-share="${item.a}" title="${L('Partager', 'Share')}" aria-label="${L('Partager', 'Share')} ${esc(item.t)}">${SHARE}</button>`
+      + `<button type="button" class="card__hist${item.k && item.f <= item.k ? ' is-best' : ''}" data-hist="${item.a}" title="${L('Historique des prix', 'Price history')}" aria-label="${L('Historique des prix de', 'Price history of')} ${esc(item.t)}">${CHART}${low ? `<span>${low}</span>` : ''}</button>`
       + '<span class="card__sheen"></span></div></article>';
   }
 
@@ -638,7 +641,7 @@
     // « / » place le curseur dans la recherche
     addEventListener('keydown', e => {
       if (e.key !== '/' || e.ctrlKey || e.metaKey || e.altKey) return;
-      if (els.auth.open || /^(INPUT|TEXTAREA|SELECT)$/.test(document.activeElement.tagName)) return;
+      if (els.auth.open || histoBox.open || /^(INPUT|TEXTAREA|SELECT)$/.test(document.activeElement.tagName)) return;
       e.preventDefault();
       els.q.focus();
     });
@@ -891,6 +894,7 @@
     return 'ok';
   }
   const HEART = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78z"/></svg>';
+  const CHART = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 4v16h18"/><path d="M7 8h4v5h4v3h5"/></svg>';
   const SHARE = '<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="18" cy="5" r="3"/><circle cx="6" cy="12" r="3"/><circle cx="18" cy="19" r="3"/><path d="m8.6 13.5 6.8 4M15.4 6.5l-6.8 4"/></svg>';
   const USER_ICON ='<svg viewBox="0 0 24 24"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg>';
   const account = { id: '', name: '', favs: new Set(), alerts: false };   // compte connecté (id vide : personne)
@@ -1102,6 +1106,81 @@
     els.authName.focus();
   }
 
+  /* ------------------------------------------------------------------ historique des prix
+     historique/N.json (N = numéro du jeu modulo 256) contient une ligne par changement :
+     [jour depuis 1970, prix en centimes (0 = hors promo), prix normal]. Voir historique.py. */
+  const histoBox = $('#histo'), histoBody = $('#histoBody');
+  let histoAsked = 0;
+  const dayDate = day => new Date(day * 864e5);
+  const dayText = (day, opts = { day: 'numeric', month: 'long', year: 'numeric' }) => dayDate(day).toLocaleDateString(LOCALE, { ...opts, timeZone: 'UTC' });
+
+  async function showHistory(appid) {
+    const item = state.all.find(entry => entry.a === appid);
+    if (!item) return;
+    histoAsked = appid;
+    $('#histoTitle').textContent = item.t;
+    histoBody.innerHTML = `<p class="histo__note">${L('Chargement…', 'Loading…')}</p>`;
+    histoBox.showModal();
+    try {
+      const response = await fetch(`historique/${appid % 256}.json`, { cache: 'no-cache' });
+      if (!response.ok) throw new Error(`HTTP ${response.status}`);
+      const data = await response.json();
+      if (histoAsked !== appid) return;          // un autre jeu a été ouvert entre-temps
+      const rows = data.jeux[appid];
+      if (!rows) throw new Error('jeu absent');
+      histoBody.innerHTML = historyHTML(rows, item);
+    } catch {
+      if (histoAsked === appid) histoBody.innerHTML = `<p class="histo__note">${L('L’historique de ce jeu n’est pas disponible pour le moment.', 'This game’s history isn’t available right now.')}</p>`;
+    }
+  }
+
+  function historyHTML(rows, item) {
+    const today = Math.floor(Date.now() / 864e5), start = rows[0][0];
+    const sales = rows.filter(row => row[1]);
+    const best = sales.reduce((a, b) => (b[1] < a[1] ? b : a));
+    const stat = (label, value, extra) => `<div><dt>${label}</dt><dd>${value}</dd><small>${extra}</small></div>`;
+    const stats = `<dl class="histo__stats">${stat(L('Prix actuel', 'Current price'), eur(item.f), pct(item.d))}`
+      + `${stat(L('Plus bas relevé', 'Lowest recorded'), eur(best[1]), dayText(best[0], { day: 'numeric', month: 'short', year: 'numeric' }))}`
+      + `${stat(L('Prix normal', 'Regular price'), eur(item.o), L('hors promo', 'off sale'))}</dl>`;
+    const since = `<p class="histo__note">${L(`Prix suivis par Sous 30 depuis le ${dayText(start)}.`, `Prices tracked by Sous 30 since ${dayText(start)}.`)}`;
+    if (rows.length < 2) {
+      return `${stats}<p class="histo__first">${L('Le prix n’a pas encore changé. La courbe apparaîtra au prochain changement.', 'The price hasn’t changed yet. The chart will appear at the next change.')}</p>${since}</p>`;
+    }
+    const list = [...rows].reverse().map(([day, price, normal]) => `<li><span>${dayText(day)}</span>${price
+      ? `<b>${eur(price)}</b><em>${pct((1 - price / normal) * 100)}</em>`
+      : `<i>${L('fin de la promo', 'sale ended')}</i>`}</li>`).join('');
+    return `${stats}${historyChart(rows, today)}<ul class="histo__list">${list}</ul>${since} ${L('Seules les promos à moins de 30 € sont suivies.', 'Only deals under €30 are tracked.')}</p>`;
+  }
+
+  // Courbe en marches : un prix reste valable jusqu'au changement suivant. Hors promo : trait pointillé au prix normal.
+  function historyChart(rows, today) {
+    const W = 440, H = 170, left = 46, right = 10, top = 12, bottom = 24;
+    const first = rows[0][0], span = Math.max(1, today + 1 - first);
+    const max = Math.max(...rows.map(row => Math.max(row[1], row[2]))) * 1.06;
+    const x = day => left + (day - first) / span * (W - left - right);
+    const y = cents => top + (1 - cents / max) * (H - top - bottom);
+    let steps = '', dots = '', previous = null;
+    rows.forEach(([day, price, normal], i) => {
+      const end = i + 1 < rows.length ? rows[i + 1][0] : today + 1;
+      const level = y(price || normal);
+      if (previous !== null) steps += `<path class="histo__rise" d="M${x(day).toFixed(1)} ${previous.toFixed(1)}V${level.toFixed(1)}"/>`;
+      steps += `<path class="${price ? 'histo__line' : 'histo__off'}" d="M${x(day).toFixed(1)} ${level.toFixed(1)}H${x(end).toFixed(1)}"/>`;
+      dots += `<circle cx="${x(day).toFixed(1)}" cy="${level.toFixed(1)}" r="4" class="${price ? '' : 'is-off'}"><title>${dayText(day)} : ${price ? eur(price) : L('hors promo', 'off sale')}</title></circle>`;
+      previous = level;
+    });
+    const ticks = [0, max / 2.12, max / 1.06].map(value => `<path class="histo__grid" d="M${left} ${y(value).toFixed(1)}H${W - right}"/><text x="${left - 8}" y="${(y(value) + 3.5).toFixed(1)}" text-anchor="end">${L(`${Math.round(value / 100)}\u00a0€`, `€${Math.round(value / 100)}`)}</text>`).join('');
+    const short = { day: 'numeric', month: 'short' };
+    return `<svg class="histo__chart" viewBox="0 0 ${W} ${H}" role="img" aria-label="${L('Évolution du prix', 'Price over time')}">${ticks}${steps}${dots}`
+      + `<text x="${left}" y="${H - 5}">${dayText(first, short)}</text><text x="${W - right}" y="${H - 5}" text-anchor="end">${L('aujourd’hui', 'today')}</text></svg>`;
+  }
+
+  $('#histoClose').addEventListener('click', () => histoBox.close());
+  histoBox.addEventListener('click', e => {         // clic à côté de la fenêtre : on la ferme
+    if (e.target !== histoBox) return;
+    const box = histoBox.getBoundingClientRect();
+    if (e.clientX < box.left || e.clientX > box.right || e.clientY < box.top || e.clientY > box.bottom) histoBox.close();
+  });
+
   function bindAccount() {
     els.accountBtn.addEventListener('click', () => { if (account.id) els.menu.togglePopover(); else openAuth(); });
     els.menuFavs.addEventListener('click', () => { els.menu.hidePopover(); showFavs(true); });
@@ -1135,7 +1214,9 @@
       const button = e.target.closest('.card__fav');
       if (button) return toggleFav(+button.dataset.fav, button);
       const shareButton = e.target.closest('.card__share');
-      if (shareButton) shareGame(+shareButton.dataset.share);
+      if (shareButton) return shareGame(+shareButton.dataset.share);
+      const histButton = e.target.closest('.card__hist');
+      if (histButton) showHistory(+histButton.dataset.hist);
     });
 
     els.authSwitch.addEventListener('click', () => { setAuthMode(!authSignup); els.authName.focus(); });

@@ -314,6 +314,16 @@
     <p class="auth__note" id="authNote" data-en="Your account and favourites are stored in this browser, on this device. Nothing is sent over the Internet.">Ton compte et tes favoris sont enregistrés dans ce navigateur, sur cet appareil. Rien n'est envoyé sur Internet.</p>
   </dialog>
 
+  <!-- Historique des prix d'un jeu -->
+  <dialog class="auth histo" id="histo" aria-labelledby="histoTitle">
+    <button type="button" class="auth__close" id="histoClose" aria-label="Fermer" data-en-aria-label="Close">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg>
+    </button>
+    <p class="kicker" data-en="Price history">Historique des prix</p>
+    <h2 id="histoTitle"></h2>
+    <div id="histoBody" aria-live="polite"></div>
+  </dialog>
+
   <div class="toast" id="toast" role="status" aria-live="polite"></div>
 
   <script src="config.js" defer></script>

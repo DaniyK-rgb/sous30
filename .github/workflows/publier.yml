@@ -22,7 +22,7 @@ on:
         default: false
 
 permissions:
-  contents: read
+  contents: write             # pour la sauvegarde quotidienne de l'historique des prix
   pages: write
   id-token: write
   actions: write              # pour relancer le minuteur et garder la planification active
@@ -88,6 +88,10 @@ jobs:
       - name: Relever les promotions Steam
         run: python3 server.py --export public
 
+      # Note les prix qui ont changé. En cas d'échec, rien n'est publié : l'historique en ligne reste intact.
+      - name: Mettre à jour l'historique des prix
+        run: python3 historique.py public
+
       - uses: actions/configure-pages@v6
 
       - uses: actions/upload-pages-artifact@v5
@@ -100,6 +104,24 @@ jobs:
 
       - id: mise-en-ligne
         uses: actions/deploy-pages@v5
+
+      # L'historique vit sur le site lui-même ; une copie est rangée chaque jour dans la branche « historique ».
+      - name: Sauvegarder l'historique (une fois par jour)
+        continue-on-error: true
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          jour=$(date -u +%F)
+          dernier=$(gh api "repos/${{ github.repository }}/commits/historique" -q '.commit.message' 2>/dev/null || true)
+          if [ "$dernier" = "Historique des prix du $jour" ]; then echo "déjà sauvegardé aujourd'hui"; exit 0; fi
+          dossier=$(mktemp -d)
+          cp public/historique/tout.json.gz "$dossier/"
+          cd "$dossier"
+          git init -q -b historique
+          git add tout.json.gz
+          git -c user.name=sous30 -c user.email=sous30@users.noreply.github.com commit -q -m "Historique des prix du $jour"
+          git push -q --force "https://x-access-token:$GH_TOKEN@github.com/${{ github.repository }}.git" historique
+          echo "sauvegardé"
 
       # E-mail aux comptes qui ont activé les alertes, quand un de leurs favoris revient en promo.
       # Sans les trois secrets du dépôt, cette étape ne fait rien. Un échec ici ne touche pas au site.

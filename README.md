@@ -33,3 +33,7 @@ Le fichier `.github/workflows/publier.yml` publie le dossier `public/` sur GitHu
 ## Réglages
 
 En haut de `server.py` : prix maximum (`MAX_PRICE`), pays de la boutique (`COUNTRY`), fréquence des relevés (`TTL`) et affichage des jeux réservés aux adultes (`HIDE_ADULT`).
+
+## Historique des prix
+
+`historique.py` note chaque changement de prix (une ligne par changement) dans `public/historique/`, à chaque publication. L'historique vit sur le site lui-même : chaque passage reprend celui qui est en ligne. Une copie est rangée chaque jour dans la branche `historique`. Suivi commencé le 20 décembre 2026.
