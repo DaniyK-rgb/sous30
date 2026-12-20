@@ -30,6 +30,7 @@
     "name": "Sous 30",
     "alternateName": ["sous30", "Sous30", "Sous 30 Steam"],
     "url": "https://sous30.fr/",
+    "image": "https://sous30.fr/img/logo-512.png",
     "inLanguage": "fr",
     "description": "Tous les jeux Steam en promotion à moins de 30 €, relevés sur la boutique française et mis à jour toute la journée."
   }
@@ -37,12 +38,13 @@
   <meta name="google-site-verification" content="tp0BiYtKRyBcIUd-6e_6PqRtj1R2i7v9AlhteRw7MYs">
   <meta name="author"content="Daniel, Nicolas and Samuel">
   <meta name="theme-color" content="#05031a">
-  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Cdefs%3E%3CradialGradient id='g' cx='50%25' cy='55%25' r='50%25'%3E%3Cstop offset='0' stop-color='%23fff3bf'/%3E%3Cstop offset='.3' stop-color='%23ffd22e'/%3E%3Cstop offset='.5' stop-color='%23ff8a1c'/%3E%3Cstop offset='.72' stop-color='%23d42fa6'/%3E%3Cstop offset='1' stop-color='%234b57ff'/%3E%3C/radialGradient%3E%3C/defs%3E%3Ccircle cx='32' cy='32' r='30' fill='url(%23g)'/%3E%3C/svg%3E">
+  <link rel="icon" type="image/png" sizes="64x64" href="img/logo-64.png">
+  <link rel="apple-touch-icon" href="img/logo-180.png">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link rel="preconnect" href="https://shared.fastly.steamstatic.com">
   <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,300..800&family=Climate+Crisis:YEAR@1979..2050&family=JetBrains+Mono:wght@400..800&display=swap">
-  <link rel="stylesheet" href="styles.css?v=2.2">
+  <link rel="stylesheet" href="styles.css?v=2.2.1">
 </head>
 <body>
 
@@ -58,10 +60,16 @@
   </div>
 
   <header class="nav shell">
-    <a class="brand" href="#top" aria-label="Sous 30, retour en haut de page" data-en-aria-label="Sous 30, back to top">
-      <span class="brand__spot" aria-hidden="true"></span>
-      <span class="brand__name">sous<b>30</b></span>
-    </a>
+    <div class="nav__left">
+      <a class="brand" href="#top" aria-label="Sous 30, retour en haut de page" data-en-aria-label="Sous 30, back to top">
+        <img class="brand__logo" src="img/logo-128.png" srcset="img/logo-128.png 1x, img/logo-256.png 2x" width="64" height="64" alt="Sous 30">
+      </a>
+      <button type="button" class="games-btn" id="gamesBtn" popovertarget="gamesMenu" aria-expanded="false" aria-label="Liste des jeux" data-en-aria-label="Game list">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 6h16M4 12h16M4 18h10"/></svg>
+        <span data-en="Games">Jeux</span>
+        <svg class="chev" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg>
+      </button>
+    </div>
     <div class="nav__right">
       <p class="live" id="live" data-state="loading">
         <span class="live__dot" aria-hidden="true"></span>
@@ -256,6 +264,8 @@
   </main>
 
   <footer class="foot shell">
+    <p class="foot__contact"><button type="button" class="foot__btn" id="contactBtn" data-en="Contact us">Nous contacter</button>
+      <span data-en="A bug, a wrong price, a question or a partnership idea: write to us.">Un bug, un prix faux, une question ou une idée de partenariat : écris-nous.</span></p>
     <p class="credit">Made by <b>Daniel</b>, <b>Nicolas</b> and <b>Samuel</b></p>
     <p class="who" data-en="A non-profit site made by high school students.">Un site à but non lucratif, fait par des lycéens.</p>
     <p data-en="Site and design © 2026 Daniel, Nicolas and Samuel. All rights reserved.">Site et design © 2026 Daniel, Nicolas et Samuel. Tous droits réservés.</p>
@@ -270,6 +280,16 @@
   <a class="totop" href="#offres" aria-label="Revenir aux filtres" data-en-aria-label="Back to the filters">
     <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 19V5M5 12l7-7 7 7"/></svg>
   </a>
+
+  <!-- Menu des jeux (s'ouvre sous le bouton « Jeux ») -->
+  <div class="games" id="gamesMenu" popover aria-label="Liste des jeux" data-en-aria-label="Game list">
+    <div class="entry games__search">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="M20 20l-4-4"/></svg>
+      <input id="gamesQ" type="search" placeholder="Chercher un jeu" data-en-placeholder="Find a game" aria-label="Chercher un jeu" data-en-aria-label="Find a game" autocomplete="off" spellcheck="false" maxlength="80">
+    </div>
+    <p class="games__hint" id="gamesHint" aria-live="polite"></p>
+    <ul class="games__list" id="gamesList"></ul>
+  </div>
 
   <!-- Menu du compte (s'ouvre sous le bouton du compte une fois connecté) -->
   <div class="menu" id="accountMenu" popover>
@@ -332,6 +352,39 @@
   </dialog>
 
   <!-- Liste de souhaits : les favoris, leur prix du moment et le prix demandé -->
+  <!-- Fenêtre « Nous contacter » : le message est rangé chez Supabase, le robot l'envoie par e-mail à l'équipe -->
+  <dialog class="auth contact" id="contact" aria-labelledby="contactTitle">
+    <button type="button" class="auth__close" id="contactClose" aria-label="Fermer" data-en-aria-label="Close">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg>
+    </button>
+    <h2 id="contactTitle" data-en="Contact us">Nous contacter</h2>
+    <p class="auth__hint" data-en="A bug, a wrong price, a question, a partnership idea? Write to us and we’ll reply by email.">Un bug, un prix faux, une question, une idée de partenariat ? Écris-nous, on te répond par e-mail.</p>
+    <form class="auth__form" id="contactForm" novalidate>
+      <div class="entry">
+        <input id="cName" name="name" type="text" placeholder="Nom ou pseudo" data-en-placeholder="Name or nickname" aria-label="Nom ou pseudo" data-en-aria-label="Name or nickname" autocomplete="nickname" maxlength="60" required>
+      </div>
+      <div class="entry">
+        <input id="cEmail" name="email" type="email" inputmode="email" placeholder="Ton e-mail, pour te répondre" data-en-placeholder="Your email, so we can reply" aria-label="Ton e-mail" data-en-aria-label="Your email" autocomplete="email" autocapitalize="none" spellcheck="false" maxlength="120" required>
+      </div>
+      <div class="entry">
+        <select id="cTopic" name="topic" aria-label="Sujet de la demande" data-en-aria-label="Subject" required>
+          <option value="" selected disabled data-en="Subject of your message">Sujet de la demande</option>
+          <option value="bug" data-en="Technical problem">Problème technique</option>
+          <option value="prix" data-en="Wrong price or information">Prix ou information incorrecte</option>
+          <option value="question" data-en="Question">Question</option>
+          <option value="aide" data-en="Help">Demande d’aide</option>
+          <option value="partenariat" data-en="Partnership or affiliation">Partenariat ou affiliation</option>
+          <option value="autre" data-en="Something else">Autre demande</option>
+        </select>
+      </div>
+      <textarea id="cMsg" name="message" rows="6" placeholder="Ton message" data-en-placeholder="Your message" aria-label="Ton message" data-en-aria-label="Your message" maxlength="3000" required></textarea>
+      <label class="contact__trap" aria-hidden="true">Ne pas remplir <input id="cTrap" type="text" tabindex="-1" autocomplete="off"></label>
+      <p class="contact__legal" data-en-html="Your email is only used to reply to you. Your message is deleted from our servers 30 days after it is sent. <a href=&quot;privacy.html&quot;>Privacy policy</a>">Ton e-mail sert seulement à te répondre. Ton message est effacé de nos serveurs 30 jours après l’envoi. <a href="confidentialite.html">Règles de confidentialité</a></p>
+      <p class="auth__error" id="contactSay" role="status" aria-live="polite"></p>
+      <button type="submit" class="auth__submit" id="contactSend" data-en="Send">Envoyer</button>
+    </form>
+  </dialog>
+
   <dialog class="auth wishes" id="wishes" aria-labelledby="wishTitle">
     <button type="button" class="auth__close" id="wishClose" aria-label="Fermer" data-en-aria-label="Close">
       <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg>
@@ -343,6 +396,6 @@
   <div class="toast" id="toast" role="status" aria-live="polite"></div>
 
   <script src="config.js" defer></script>
-  <script src="app.js?v=2.2" defer></script>
+  <script src="app.js?v=2.2.1" defer></script>
 </body>
 </html>

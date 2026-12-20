@@ -6,6 +6,8 @@
   <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; img-src 'self' data: https://shared.fastly.steamstatic.com; connect-src 'self'; form-action 'self'; base-uri 'none'">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Privacy — Sous 30</title>
+  <link rel="icon" type="image/png" sizes="64x64" href="img/logo-64.png">
+  <link rel="apple-touch-icon" href="img/logo-180.png">
   <meta name="description" content="What data the Sous 30 site stores, where, and how to have it deleted.">
   <meta name="theme-color" content="#05031a">
   <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -22,8 +24,7 @@
 
   <header class="nav shell">
     <a class="brand" href="./?lang=en" aria-label="Sous 30, back to the site">
-      <span class="brand__spot" aria-hidden="true"></span>
-      <span class="brand__name">sous<b>30</b></span>
+      <img class="brand__logo" src="img/logo-128.png" srcset="img/logo-128.png 1x, img/logo-256.png 2x" width="64" height="64" alt="Sous 30">
     </a>
     <a class="chip" href="./?lang=en">Back to the deals</a>
     <a class="chip" href="confidentialite.html">Français</a>
@@ -49,6 +50,9 @@
     <h2>Emails the site may send you</h2>
     <p>If you turn on “Email alerts” in your account menu, or ask for a target price for a game, the site writes to you when one of your favourites is back on sale or reaches the price you asked for. These emails are sent from a Gmail address belonging to the project, in the language you use the site in. You can stop them at any time by switching the setting back to “No”. Without this setting, the only email you can get is the one you ask for with “Forgot password?”.</p>
 
+    <h2>The “Contact us” form</h2>
+    <p>If you write to us with the form at the bottom of the site, we receive your name or nickname, your email address, the subject and your message. They are only used to reply to you. The message is kept by Supabase until it is forwarded to us by email, then deleted from their servers 30 days later. It then stays in the project’s mailbox while we deal with your request.</p>
+
     <h2>Where this data is kept</h2>
     <p>Accounts are handled by Supabase, a specialised service, on servers located in the European Union. Your browser also keeps a small session file so that you stay signed in; it is removed when you sign out. It also remembers your language and which deals you have already seen, to show you what is new.</p>
 
@@ -66,6 +70,7 @@
     <p class="credit">Made by <b>Daniel</b>, <b>Nicolas</b> and <b>Samuel</b></p>
     <p class="who">A non-profit site made by high school students.</p>
     <p>Site and design © 2026 Daniel, Nicolas and Samuel. All rights reserved.</p>
+    <p><a href="./?lang=en#contact">Contact us</a></p>
   </footer>
 </body>
 </html>

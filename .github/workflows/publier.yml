@@ -142,6 +142,17 @@ jobs:
           SMTP_PASS: ${{ secrets.SMTP_PASS }}
         run: python3 alertes.py "$RUNNER_TEMP/avant.json" public/deals.json
 
+      # Messages du formulaire « Nous contacter » : rangés chez Supabase, envoyés ici par e-mail à l'équipe.
+      - name: Transmettre les messages du formulaire de contact
+        continue-on-error: true
+        env:
+          SUPABASE_SECRET: ${{ secrets.SUPABASE_SECRET }}
+          SMTP_USER: ${{ secrets.SMTP_USER }}
+          SMTP_PASS: ${{ secrets.SMTP_PASS }}
+          CONTACT_EMAIL: ${{ vars.CONTACT_EMAIL }}
+          SUPPORT_EMAIL: ${{ vars.SUPPORT_EMAIL }}
+        run: python3 contact.py
+
       # Lancement manuel avec la case « test_email » : un e-mail d'exemple part vers l'adresse d'envoi.
       - name: Envoyer un e-mail de test
         if: github.event_name == 'workflow_dispatch' && inputs.test_email

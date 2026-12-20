@@ -76,6 +76,7 @@
     accountBtn: $('#accountBtn'), accountAvatar: $('#accountAvatar'), accountLabel: $('#accountLabel'),
     menu: $('#accountMenu'), menuName: $('#menuName'), menuFavs: $('#menuFavs'), menuFavCount: $('#menuFavCount'), menuWish: $('#menuWish'), menuWishCount: $('#menuWishCount'),
     wishes: $('#wishes'), wishList: $('#wishList'),
+    games: $('#gamesMenu'), gamesBtn: $('#gamesBtn'), gamesQ: $('#gamesQ'), gamesList: $('#gamesList'), gamesHint: $('#gamesHint'), contact: $('#contact'),
     menuLogout: $('#menuLogout'), menuAlerts: $('#menuAlerts'), menuDelete: $('#menuDelete'),
     auth: $('#auth'), authTitle: $('#authTitle'), authHint: $('#authHint'), authForm: $('#authForm'),
     authSwitch: $('#authSwitch'), authLost: $('#authLost'), authSocial: $('#authSocial'), authNote: $('#authNote'),
@@ -719,7 +720,7 @@
     // « / » place le curseur dans la recherche
     addEventListener('keydown', e => {
       if (e.key !== '/' || e.ctrlKey || e.metaKey || e.altKey) return;
-      if (els.auth.open || els.wishes.open || /^(INPUT|TEXTAREA|SELECT)$/.test(document.activeElement.tagName)) return;
+      if (els.auth.open || els.wishes.open || els.contact.open || /^(INPUT|TEXTAREA|SELECT)$/.test(document.activeElement.tagName)) return;
       e.preventDefault();
       els.q.focus();
     });
@@ -1316,6 +1317,161 @@
     });
   }
 
+  /* ------------------------------------------------------------------ menu des jeux
+     Tous les jeux en promo, les plus populaires d'abord, avec une recherche. La liste se remplit
+     par paquets pendant qu'on la fait défiler. Un clic ouvre la fiche du jeu dans la grille. */
+  const GAMES_STEP = 60;
+  const games = { sorted: null, size: -1, list: [], shown: 0 };
+
+  function gamesSource() {
+    if (games.size !== state.all.length) {
+      games.sorted = [...state.all].sort((a, b) => (b.n || 0) - (a.n || 0) || a.t.localeCompare(b.t));
+      games.size = state.all.length;
+    }
+    return games.sorted;
+  }
+
+  function moreGames() {
+    const next = games.list.slice(games.shown, games.shown + GAMES_STEP);
+    els.gamesList.insertAdjacentHTML('beforeend', next.map(item =>
+      `<li><button type="button" data-go="${item.a}"><span>${esc(item.t)}</span><small>${item.f ? eur(item.f) : L('Gratuit', 'Free')}</small></button></li>`).join(''));
+    games.shown += next.length;
+  }
+
+  function paintGames() {
+    const words = fold(els.gamesQ.value.trim()).split(/\s+/).filter(Boolean);
+    const all = gamesSource();
+    games.list = words.length ? all.filter(item => words.every(word => item.q.includes(word))) : all;
+    games.shown = 0;
+    els.gamesList.innerHTML = '';
+    els.gamesList.scrollTop = 0;
+    moreGames();
+    const count = games.list.length;
+    els.gamesHint.textContent = !state.all.length ? L('Chargement des jeux…', 'Loading games…')
+      : !count ? L('Aucun jeu en promo ne correspond.', 'No game on sale matches.')
+      : words.length ? L(`${int(count)} jeu${count > 1 ? 'x' : ''} trouvé${count > 1 ? 's' : ''}`, `${int(count)} game${count > 1 ? 's' : ''} found`)
+      : L(`${int(count)} jeux en promo, les plus populaires d’abord`, `${int(count)} games on sale, most popular first`)
+        + (state.done ? '' : L(' (chargement en cours)', ' (still loading)'));
+  }
+
+  // Ouvre la fiche d'un jeu : les filtres sont remis à zéro, la recherche prend son nom et il passe en tête.
+  function goToGame(appid) {
+    const item = state.all.find(entry => entry.a === appid);
+    if (!item) return;
+    Object.assign(state, { q: item.t, minPrice: 0, maxPrice: MAX_PRICE, minDisc: 0, minRev: 0, minVotes: 0, onlyFavs: false, onlyNew: false });
+    state.plats.clear();
+    state.modes.clear();
+    state.genres.clear();
+    els.q.value = item.t;
+    els.price.value = MAX_PRICE;
+    els.priceMin.value = 0;
+    els.disc.value = 0;
+    $('#rev0').checked = true;
+    $$('.chip[aria-pressed="true"]', els.deals).forEach(chip => chip.setAttribute('aria-pressed', 'false'));
+    els.favChip.setAttribute('aria-pressed', 'false');
+    paintDials();
+    applyFilters();
+    const at = state.view.indexOf(item);
+    if (at !== 0) { if (at > 0) state.view.splice(at, 1); state.view.unshift(item); }
+    renderGrid({ quick: true });
+    syncUI();
+    writeURL();
+    const link = $(`[data-open="${appid}"]`, els.grid);
+    if (!link) return;
+    link.closest('.card').scrollIntoView({ behavior: 'instant', block: 'center' });
+    openFiche(appid, link);
+  }
+
+  function bindGames() {
+    const narrow = matchMedia('(max-width: 560px)');
+    els.games.addEventListener('beforetoggle', e => {
+      if (e.newState !== 'open') return;
+      if (!narrow.matches) {
+        const box = els.gamesBtn.getBoundingClientRect();
+        els.games.style.top = `${Math.round(box.bottom + 8)}px`;
+        els.games.style.left = `${Math.round(box.left)}px`;
+      } else els.games.style.top = els.games.style.left = '';
+      paintGames();
+    });
+    els.games.addEventListener('toggle', e => {
+      const open = e.newState === 'open';
+      els.gamesBtn.setAttribute('aria-expanded', open);
+      if (open && matchMedia('(hover: hover)').matches) els.gamesQ.focus();
+    });
+    els.gamesQ.addEventListener('input', debounce(paintGames, 120));
+    els.gamesList.addEventListener('scroll', () => {
+      const list = els.gamesList;
+      if (games.shown < games.list.length && list.scrollTop + list.clientHeight > list.scrollHeight - 300) moreGames();
+    }, { passive: true });
+    els.games.addEventListener('click', e => {
+      const go = e.target.closest('[data-go]');
+      if (!go) return;
+      els.games.hidePopover();
+      goToGame(+go.dataset.go);
+    });
+    // Flèches du clavier : de la recherche à la liste, puis d'un jeu à l'autre.
+    els.games.addEventListener('keydown', e => {
+      if (e.key !== 'ArrowDown' && e.key !== 'ArrowUp') return;
+      const buttons = $$('[data-go]', els.gamesList);
+      if (!buttons.length) return;
+      const at = buttons.indexOf(document.activeElement);
+      e.preventDefault();
+      if (e.key === 'ArrowDown') {
+        if (at === buttons.length - 2 && games.shown < games.list.length) moreGames();
+        (at < 0 ? buttons[0] : $$('[data-go]', els.gamesList)[at + 1] || buttons[at]).focus();
+      } else if (at <= 0) els.gamesQ.focus();
+      else buttons[at - 1].focus();
+    });
+  }
+
+  /* ------------------------------------------------------------------ « Nous contacter »
+     Le message est rangé chez Supabase (une table où l'on peut seulement écrire) ;
+     le robot de publication l'envoie ensuite par e-mail à l'équipe (contact.py). */
+  function bindContact() {
+    const form = $('#contactForm'), say = $('#contactSay'), send = $('#contactSend');
+    let openedAt = 0;
+    const tell = (text, info = false) => { say.className = info ? 'auth__error is-info' : 'auth__error'; say.textContent = text; };
+    const open = () => { tell(''); openedAt = Date.now(); els.contact.showModal(); };
+    $('#contactBtn').addEventListener('click', open);
+    $('#contactClose').addEventListener('click', () => els.contact.close());
+    els.contact.addEventListener('click', e => {
+      if (e.target !== els.contact) return;           // clic à côté de la fenêtre : on la ferme
+      const box = els.contact.getBoundingClientRect();
+      if (e.clientX < box.left || e.clientX > box.right || e.clientY < box.top || e.clientY > box.bottom) els.contact.close();
+    });
+    if (location.hash === '#contact') {               // lien « Nous contacter » des autres pages
+      history.replaceState(null, '', location.pathname + location.search);
+      open();
+    }
+    const sent = () => { form.reset(); tell(L('Message envoyé ! On te répond par e-mail dès que possible.', 'Message sent! We’ll reply by email as soon as we can.'), true); };
+    form.addEventListener('submit', async e => {
+      e.preventDefault();
+      const name = $('#cName').value.trim(), email = $('#cEmail').value.trim();
+      const topic = $('#cTopic').value, message = $('#cMsg').value.trim();
+      if (!name) return tell(L('Indique ton nom ou ton pseudo.', 'Enter your name or nickname.'));
+      if (email.length > 120 || !/^[^@\s]+@[^@\s]+\.[^@\s]{2,}$/.test(email)) return tell(L('Cette adresse e-mail ne semble pas valide.', 'This email address doesn’t look valid.'));
+      if (!topic) return tell(L('Choisis le sujet de ta demande.', 'Choose what your message is about.'));
+      if (message.length < 10) return tell(L('Ton message est un peu court : 10 caractères minimum.', 'Your message is a bit short: 10 characters minimum.'));
+      if ($('#cTrap').value || Date.now() - openedAt < 2500) return sent();    // rempli par un robot : rien ne part
+      if (!ONLINE) return tell(L('Le formulaire est indisponible. Écris-nous à contact.sous30@gmail.com.', 'The form is unavailable. Write to us at contact.sous30@gmail.com.'));
+      send.disabled = true;
+      tell(L('Envoi…', 'Sending…'), true);
+      try {
+        if (!cloudReady) startCloud();
+        await cloudReady;
+        const { error } = await cloud.from('contact_messages').insert({ name, email, topic, message, lang: EN ? 'en' : 'fr' });
+        if (error) throw error;
+        sent();
+      } catch (error) {
+        tell(/trop de messages/.test(error && error.message || '')
+          ? L('Trop de messages en peu de temps. Réessaie dans une heure.', 'Too many messages in a short time. Try again in an hour.')
+          : L('L’envoi n’a pas marché. Réessaie dans un instant, ou écris-nous à contact.sous30@gmail.com.', 'Sending failed. Try again in a moment, or write to us at contact.sous30@gmail.com.'));
+      } finally {
+        send.disabled = false;
+      }
+    });
+  }
+
   function showFavs(on) {
     state.onlyFavs = on;
     els.favChip.setAttribute('aria-pressed', on);
@@ -1522,7 +1678,7 @@
       if (fiche.link === link) closeFiche({ focus: true }); else openFiche(+link.dataset.open, link);
     });
     addEventListener('keydown', e => {
-      if (e.key === 'Escape' && fiche.from && els.sortMenu.hidden && !els.auth.open && !els.wishes.open && e.target !== els.q) closeFiche({ focus: true });
+      if (e.key === 'Escape' && fiche.from && els.sortMenu.hidden && !els.auth.open && !els.wishes.open && !els.contact.open && !els.games.matches(':popover-open') && e.target !== els.q) closeFiche({ focus: true });
     });
   }
 
@@ -1741,6 +1897,8 @@
   bindAccount();
   bindFiche();
   bindWishes();
+  bindGames();
+  bindContact();
   // Bouton de langue : il propose l'autre langue, retient le choix et recharge la page.
   {
     const other = EN ? 'fr' : 'en', button = $('#langBtn');
