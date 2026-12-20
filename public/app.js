@@ -76,7 +76,7 @@
     accountBtn: $('#accountBtn'), accountAvatar: $('#accountAvatar'), accountLabel: $('#accountLabel'),
     menu: $('#accountMenu'), menuName: $('#menuName'), menuFavs: $('#menuFavs'), menuFavCount: $('#menuFavCount'), menuWish: $('#menuWish'), menuWishCount: $('#menuWishCount'),
     wishes: $('#wishes'), wishList: $('#wishList'),
-    games: $('#gamesMenu'), gamesBtn: $('#gamesBtn'), gamesQ: $('#gamesQ'), gamesList: $('#gamesList'), gamesHint: $('#gamesHint'), contact: $('#contact'),
+    contact: $('#contact'),
     menuLogout: $('#menuLogout'), menuAlerts: $('#menuAlerts'), menuDelete: $('#menuDelete'),
     auth: $('#auth'), authTitle: $('#authTitle'), authHint: $('#authHint'), authForm: $('#authForm'),
     authSwitch: $('#authSwitch'), authLost: $('#authLost'), authSocial: $('#authSocial'), authNote: $('#authNote'),
@@ -1318,43 +1318,7 @@
     });
   }
 
-  /* ------------------------------------------------------------------ menu des jeux
-     Tous les jeux en promo, les plus populaires d'abord, avec une recherche. La liste se remplit
-     par paquets pendant qu'on la fait défiler. Un clic ouvre la fiche du jeu dans la grille. */
-  const GAMES_STEP = 60;
-  const games = { sorted: null, size: -1, list: [], shown: 0 };
-
-  function gamesSource() {
-    if (games.size !== state.all.length) {
-      games.sorted = [...state.all].sort((a, b) => (b.n || 0) - (a.n || 0) || a.t.localeCompare(b.t));
-      games.size = state.all.length;
-    }
-    return games.sorted;
-  }
-
-  function moreGames() {
-    const next = games.list.slice(games.shown, games.shown + GAMES_STEP);
-    els.gamesList.insertAdjacentHTML('beforeend', next.map(item =>
-      `<li><button type="button" data-go="${item.a}"><span>${esc(item.t)}</span><small>${item.f ? eur(item.f) : L('Gratuit', 'Free')}</small></button></li>`).join(''));
-    games.shown += next.length;
-  }
-
-  function paintGames() {
-    const words = fold(els.gamesQ.value.trim()).split(/\s+/).filter(Boolean);
-    const all = gamesSource();
-    games.list = words.length ? all.filter(item => words.every(word => item.q.includes(word))) : all;
-    games.shown = 0;
-    els.gamesList.innerHTML = '';
-    els.gamesList.scrollTop = 0;
-    moreGames();
-    const count = games.list.length;
-    els.gamesHint.textContent = !state.all.length ? L('Chargement des jeux…', 'Loading games…')
-      : !count ? L('Aucun jeu en promo ne correspond.', 'No game on sale matches.')
-      : words.length ? L(`${int(count)} jeu${count > 1 ? 'x' : ''} trouvé${count > 1 ? 's' : ''}`, `${int(count)} game${count > 1 ? 's' : ''} found`)
-      : L(`${int(count)} jeux en promo, les plus populaires d’abord`, `${int(count)} games on sale, most popular first`)
-        + (state.done ? '' : L(' (chargement en cours)', ' (still loading)'));
-  }
-
+  /* ------------------------------------------------------------------ bandeau défilant cliquable */
   // Ouvre la fiche d'un jeu : les filtres sont remis à zéro, la recherche prend son nom et il passe en tête.
   function goToGame(appid) {
     const item = state.all.find(entry => entry.a === appid);
@@ -1387,48 +1351,6 @@
     els.ticker.addEventListener('click', e => {
       const go = e.target.closest('[data-go]');
       if (go) goToGame(+go.dataset.go);
-    });
-  }
-
-  function bindGames() {
-    const narrow = matchMedia('(max-width: 560px)');
-    els.games.addEventListener('beforetoggle', e => {
-      if (e.newState !== 'open') return;
-      if (!narrow.matches) {
-        const box = els.gamesBtn.getBoundingClientRect();
-        els.games.style.top = `${Math.round(box.bottom + 8)}px`;
-        els.games.style.left = `${Math.round(box.left)}px`;
-      } else els.games.style.top = els.games.style.left = '';
-      paintGames();
-    });
-    els.games.addEventListener('toggle', e => {
-      const open = e.newState === 'open';
-      els.gamesBtn.setAttribute('aria-expanded', open);
-      if (open && matchMedia('(hover: hover)').matches) els.gamesQ.focus();
-    });
-    els.gamesQ.addEventListener('input', debounce(paintGames, 120));
-    els.gamesList.addEventListener('scroll', () => {
-      const list = els.gamesList;
-      if (games.shown < games.list.length && list.scrollTop + list.clientHeight > list.scrollHeight - 300) moreGames();
-    }, { passive: true });
-    els.games.addEventListener('click', e => {
-      const go = e.target.closest('[data-go]');
-      if (!go) return;
-      els.games.hidePopover();
-      goToGame(+go.dataset.go);
-    });
-    // Flèches du clavier : de la recherche à la liste, puis d'un jeu à l'autre.
-    els.games.addEventListener('keydown', e => {
-      if (e.key !== 'ArrowDown' && e.key !== 'ArrowUp') return;
-      const buttons = $$('[data-go]', els.gamesList);
-      if (!buttons.length) return;
-      const at = buttons.indexOf(document.activeElement);
-      e.preventDefault();
-      if (e.key === 'ArrowDown') {
-        if (at === buttons.length - 2 && games.shown < games.list.length) moreGames();
-        (at < 0 ? buttons[0] : $$('[data-go]', els.gamesList)[at + 1] || buttons[at]).focus();
-      } else if (at <= 0) els.gamesQ.focus();
-      else buttons[at - 1].focus();
     });
   }
 
@@ -1686,7 +1608,7 @@
       if (fiche.link === link) closeFiche({ focus: true }); else openFiche(+link.dataset.open, link);
     });
     addEventListener('keydown', e => {
-      if (e.key === 'Escape' && fiche.from && els.sortMenu.hidden && !els.auth.open && !els.wishes.open && !els.contact.open && !els.games.matches(':popover-open') && e.target !== els.q) closeFiche({ focus: true });
+      if (e.key === 'Escape' && fiche.from && els.sortMenu.hidden && !els.auth.open && !els.wishes.open && !els.contact.open && e.target !== els.q) closeFiche({ focus: true });
     });
   }
 
@@ -1905,7 +1827,6 @@
   bindAccount();
   bindFiche();
   bindWishes();
-  bindGames();
   bindTicker();
   bindContact();
   // Bouton de langue : il propose l'autre langue, retient le choix et recharge la page.

@@ -44,7 +44,7 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link rel="preconnect" href="https://shared.fastly.steamstatic.com">
   <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,300..800&family=Climate+Crisis:YEAR@1979..2050&family=JetBrains+Mono:wght@400..800&display=swap">
-  <link rel="stylesheet" href="styles.css?v=2.2.2">
+  <link rel="stylesheet" href="styles.css?v=2.2.3">
 </head>
 <body>
 
@@ -64,11 +64,6 @@
       <a class="brand" href="#top" aria-label="Sous 30, retour en haut de page" data-en-aria-label="Sous 30, back to top">
         <img class="brand__logo" src="img/logo-128.png" srcset="img/logo-128.png 1x, img/logo-256.png 2x" width="64" height="64" alt="Sous 30">
       </a>
-      <button type="button" class="games-btn" id="gamesBtn" popovertarget="gamesMenu" aria-expanded="false" aria-label="Liste des jeux" data-en-aria-label="Game list">
-        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 6h16M4 12h16M4 18h10"/></svg>
-        <span data-en="Games">Jeux</span>
-        <svg class="chev" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg>
-      </button>
     </div>
     <div class="nav__right">
       <p class="live" id="live" data-state="loading">
@@ -281,16 +276,6 @@
     <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 19V5M5 12l7-7 7 7"/></svg>
   </a>
 
-  <!-- Menu des jeux (s'ouvre sous le bouton « Jeux ») -->
-  <div class="games" id="gamesMenu" popover aria-label="Liste des jeux" data-en-aria-label="Game list">
-    <div class="entry games__search">
-      <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="M20 20l-4-4"/></svg>
-      <input id="gamesQ" type="search" placeholder="Chercher un jeu" data-en-placeholder="Find a game" aria-label="Chercher un jeu" data-en-aria-label="Find a game" autocomplete="off" spellcheck="false" maxlength="80">
-    </div>
-    <p class="games__hint" id="gamesHint" aria-live="polite"></p>
-    <ul class="games__list" id="gamesList"></ul>
-  </div>
-
   <!-- Menu du compte (s'ouvre sous le bouton du compte une fois connecté) -->
   <div class="menu" id="accountMenu" popover>
     <p class="menu__who" data-en-html="Signed in as <b id=&quot;menuName&quot;></b>">Connecté en tant que <b id="menuName"></b></p>
@@ -396,6 +381,6 @@
   <div class="toast" id="toast" role="status" aria-live="polite"></div>
 
   <script src="config.js" defer></script>
-  <script src="app.js?v=2.2.2" defer></script>
+  <script src="app.js?v=2.2.3" defer></script>
 </body>
 </html>
