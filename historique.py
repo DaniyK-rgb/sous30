@@ -55,15 +55,22 @@ def download(url: str) -> bytes | None:
 
 def load_previous(today: int) -> dict:
     owner, repo = os.environ["GITHUB_REPOSITORY"].split("/")
-    for name, url in (
-        ("en ligne", f"https://{owner.lower()}.github.io/{repo}/historique/tout.json.gz?t={int(time.time())}"),
-        ("sauvegarde", f"https://raw.githubusercontent.com/{owner}/{repo}/historique/tout.json.gz"),
-    ):
-        raw = download(url)
-        if raw is not None:
-            data = json.loads(gzip.decompress(raw))
-            log(f"repris ({name}) : {len(data['jeux'])} jeux suivis")
-            return data
+    live = download(f"https://{owner.lower()}.github.io/{repo}/historique/tout.json.gz?t={int(time.time())}")
+    current = json.loads(gzip.decompress(live)) if live is not None else None
+    try:
+        copy = download(f"https://raw.githubusercontent.com/{owner}/{repo}/historique/tout.json.gz?t={int(time.time())}")
+        saved = json.loads(gzip.decompress(copy)) if copy is not None else None
+    except (RuntimeError, OSError, ValueError):
+        if current is None:          # ni l'un ni l'autre n'est lisible : on s'arrête, sans rien effacer
+            raise
+        saved = None
+    # La sauvegarde ne sert que si elle remonte plus loin : historique en ligne absent ou reparti de zéro.
+    if saved is not None and (current is None or saved["depuis"] < current["depuis"]):
+        log(f"repris (sauvegarde) : {len(saved['jeux'])} jeux suivis")
+        return saved
+    if current is not None:
+        log(f"repris (en ligne) : {len(current['jeux'])} jeux suivis")
+        return current
     log("aucun historique existant : le suivi commence aujourd'hui")
     return {"depuis": today, "jeux": {}}
 
