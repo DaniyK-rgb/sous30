@@ -911,6 +911,21 @@ input[type="range"] {
   --stop: calc(var(--p, 1) * (100% - 20px) + 10px);
   --track: linear-gradient(90deg, var(--t4) 0, var(--t5) var(--stop), rgb(255 255 255 / .13) var(--stop));
 }
+/* budget : deux curseurs superposés, seules leurs poignées s'attrapent */
+.range2 { position: relative; height: 22px; }
+.range2::before {
+  content: "";
+  position: absolute;
+  inset: 8px 0;
+  border-radius: 99px;
+  --from: calc(var(--a, 0) * (100% - 20px) + 10px);
+  --to: calc(var(--b, 1) * (100% - 20px) + 10px);
+  background: linear-gradient(90deg, rgb(255 255 255 / .13) var(--from), var(--t4) var(--from), var(--t5) var(--to), rgb(255 255 255 / .13) var(--to));
+}
+.range2 input[type="range"] { position: absolute; inset: 0; z-index: 1; --track: none; pointer-events: none; }
+.range2 input[type="range"]::-webkit-slider-thumb { pointer-events: auto; }
+.range2 input[type="range"]::-moz-range-thumb { pointer-events: auto; }
+
 /* curseur « réduction » : l'échelle thermique complète, assombrie sous le seuil choisi */
 .dial--heat input[type="range"] {
   --track: linear-gradient(90deg, rgb(7 4 30 / .8) 0 var(--stop), transparent var(--stop)), var(--thermal);
@@ -1141,13 +1156,14 @@ input[type="range"]:focus-visible::-webkit-slider-thumb { outline: 2px solid var
   display: flex;
   align-items: center;
   gap: 8px;
-  margin-left: auto;
   font: 500 .66rem/1 var(--font-mono);
   letter-spacing: .1em;
   text-transform: uppercase;
   color: var(--ink-3);
 }
 .plats-filter .chip { letter-spacing: 0; text-transform: none; }
+/* mode de jeu et compatibilité : passent ensemble à la ligne quand la place manque */
+.toggles { display: flex; flex-wrap: wrap; gap: 10px 22px; margin-left: auto; }
 
 /* ------------------------------------------------------------------ grille et cartes */
 .grid {
@@ -1919,7 +1935,7 @@ a.chip { text-decoration: none; }
   .chips::-webkit-scrollbar { display: none; }
   .chip--extra { display: inline-flex; }
   .chip--more { display: none; }
-  .plats-filter { margin-left: 0; }
+  .toggles { margin-left: 0; }
   .grid { grid-template-columns: repeat(auto-fill, minmax(min(100%, 230px), 1fr)); gap: 16px; }
 }
 

@@ -46,7 +46,7 @@ USER_AGENT = "Sous30/1.0"
 ROOT = Path(__file__).resolve().parent
 PUBLIC = ROOT / "public"
 CACHE_FILE = ROOT / ".cache" / "catalogue.json"
-CACHE_FORMAT = 3
+CACHE_FORMAT = 4
 
 # API publique de la boutique Steam : jusqu'à 1000 articles par requête.
 QUERY_URL = "https://api.steampowered.com/IStoreQueryService/Query/v1/"
@@ -106,6 +106,12 @@ def steam_query(start: int, sort: int, with_data: bool) -> dict:
     return json.loads(http_get(url)).get("response") or {}
 
 
+def play_modes(item: dict) -> str:
+    """Modes de jeu déclarés par Steam : s = solo, m = à plusieurs, c = coopération."""
+    ids = set((item.get("categories") or {}).get("supported_player_categoryids") or [])
+    return ("s" if 2 in ids else "") + ("m" if ids - {2} else "") + ("c" if ids & {9, 38, 39, 48} else "")
+
+
 def to_row(item: dict) -> dict | None:
     """Fiche Steam → fiche compacte pour le site (None si l'offre ne nous concerne pas)."""
     offer = item.get("best_purchase_option") or {}
@@ -150,6 +156,7 @@ def to_row(item: dict) -> dict | None:
         "p": ("w" if platforms.get("windows") else "") + ("m" if platforms.get("mac") else "")
              + ("l" if platforms.get("steamos_linux") else "")
              + ("d" if platforms.get("steam_deck_compat_category") == 3 else ""),   # d = Steam Deck vérifié
+        "m": play_modes(item),                                              # solo, multijoueur, coop
         "c": "" if not grade else "p" if grade >= 6 else "m" if grade == 5 else "n",
         "l": reviews.get("review_score_label") or "" if grade else "",
         "s": int(reviews.get("percent_positive") or 0) if grade else 0,

@@ -28,15 +28,15 @@
   // Genres proposés : identifiants de tags Steam et leur nom français, tel que Steam l'affiche.
   const GENRES = new Map([[19, 'Action'], [21, 'Aventure'], [122, 'RPG'], [9, 'Stratégie'], [599, 'Simulation'],
     [492, 'Indépendant'], [597, 'Casual'], [1662, 'Survie'], [1667, 'Horreur'], [1664, 'Casse-tête'],
-    [1625, 'Plateforme'], [1663, 'FPS'], [1774, 'Tir'], [1695, 'Monde ouvert'], [1685, 'Coop'],
-    [3859, 'Multijoueur'], [1716, 'Roguelike'], [12472, 'Gestion'], [1643, 'Construction'],
+    [1625, 'Plateforme'], [1663, 'FPS'], [1774, 'Tir'], [1695, 'Monde ouvert'],
+    [1716, 'Roguelike'], [12472, 'Gestion'], [1643, 'Construction'],
     [4328, 'Construction de villes'], [699, 'Course'], [701, 'Sport'], [1743, 'Combat'], [1628, 'Metroidvania'],
     [3799, 'Roman graphique'], [1698, 'Pointer et cliquer'], [1645, 'Défense de tours'],
     [3942, 'Science-fiction'], [1684, 'Fantasy'], [4085, 'Anime'], [3964, 'Graphismes pixel'], [3810, 'Bac à sable']]);
   if (EN) {
     for (const [id, name] of [[21, 'Adventure'], [9, 'Strategy'], [492, 'Indie'], [1662, 'Survival'], [1667, 'Horror'],
-      [1664, 'Puzzle'], [1625, 'Platformer'], [1774, 'Shooter'], [1695, 'Open World'], [1685, 'Co-op'],
-      [3859, 'Multiplayer'], [12472, 'Management'], [1643, 'Building'], [4328, 'City Builder'], [699, 'Racing'],
+      [1664, 'Puzzle'], [1625, 'Platformer'], [1774, 'Shooter'], [1695, 'Open World'],
+      [12472, 'Management'], [1643, 'Building'], [4328, 'City Builder'], [699, 'Racing'],
       [701, 'Sports'], [1743, 'Fighting'], [3799, 'Visual Novel'], [1698, 'Point & Click'], [1645, 'Tower Defense'],
       [3942, 'Sci-fi'], [3964, 'Pixel Graphics'], [3810, 'Sandbox']]) GENRES.set(id, name);
   }
@@ -65,7 +65,7 @@
     live: $('#live'), liveText: $('#liveText'), spot: $('#spot'), embers: $('#embers'),
     sCount: $('#sCount'), sMax: $('#sMax'), sMedian: $('#sMedian'), sUnder5: $('#sUnder5'),
     bars: $('#bars'), ticker: $('#ticker'), hot: $('#hot'), rail: $('#rail'),
-    q: $('#q'), price: $('#price'), priceOut: $('#priceOut'), disc: $('#disc'), discOut: $('#discOut'),
+    q: $('#q'), price: $('#price'), priceMin: $('#priceMin'), priceOut: $('#priceOut'), disc: $('#disc'), discOut: $('#discOut'),
     sortBox: $('#sortBox'), sortBtn: $('#sortBtn'), sortMenu: $('#sortMenu'), genres: $('#genres'), count: $('#count'), progress: $('#progress'), reset: $('#reset'),
     grid: $('#grid'), pager: $('#pager'), empty: $('#empty'), fail: $('#fail'), failText: $('#failText'),
     barAnchor: $('#barAnchor'), footTime: $('#footTime'), deals: $('#offres'),
@@ -83,7 +83,7 @@
 
   const state = {
     all: [], received: 0, total: 0, done: false, version: 0, updatedAt: 0,
-    q: '', maxPrice: MAX_PRICE, minDisc: 0, minRev: 0, plats: new Set(), genres: new Set(), sorts: ['pop'],
+    q: '', minPrice: 0, maxPrice: MAX_PRICE, minDisc: 0, minRev: 0, plats: new Set(), modes: new Set(), genres: new Set(), sorts: ['pop'],
     onlyFavs: false, onlyNew: false, newCount: 0,
     view: [], page: 1,
   };
@@ -203,6 +203,7 @@
     pop: null,   // l'ordre reçu est déjà celui de Steam (popularité)
     hot: list => list.sort((a, b) => b.d - a.d || b.w - a.w || a.x - b.x),
     cheap: list => list.sort((a, b) => a.f - b.f || b.d - a.d || a.x - b.x),
+    dear: list => list.sort((a, b) => b.f - a.f || a.x - b.x),
     save: list => list.sort((a, b) => b.e - a.e || a.x - b.x),
     rated: list => list.sort((a, b) => b.w - a.w || a.x - b.x),
     recent: list => list.sort((a, b) => b.y - a.y || a.x - b.x),
@@ -212,7 +213,7 @@
   // Tri à plusieurs critères : chaque jeu reçoit son rang pour chaque critère choisi,
   // puis on classe par rang moyen. « Populaires + Mieux notées » met devant les jeux bien placés sur les deux.
   const SORT_NAMES = { pop: ['Populaires', 'Popular'], hot: ['Plus fortes réductions', 'Biggest discounts'],
-    cheap: ['Moins chères', 'Cheapest'], save: ['Plus grosses économies', 'Biggest savings'],
+    cheap: ['Moins chères', 'Cheapest'], dear: ['Plus chères', 'Most expensive'], save: ['Plus grosses économies', 'Biggest savings'],
     rated: ['Mieux notées', 'Best rated'], soon: ['Se terminent bientôt', 'Ending soon'], recent: ['Sorties récentes', 'Recent releases'] };
   const popOnly = () => state.sorts.length === 1 && state.sorts[0] === 'pop';
 
@@ -240,20 +241,22 @@
     els.sortBtn.setAttribute('aria-expanded', open);
   }
 
-  const isFiltered = () => Boolean(state.q || state.maxPrice < MAX_PRICE || state.minDisc || state.minRev
-    || state.plats.size || state.genres.size || state.onlyFavs || state.onlyNew);
+  const isFiltered = () => Boolean(state.q || state.minPrice || state.maxPrice < MAX_PRICE || state.minDisc || state.minRev
+    || state.plats.size || state.modes.size || state.genres.size || state.onlyFavs || state.onlyNew);
 
   /* ------------------------------------------------------------------ filtres dans l'adresse, partage */
-  const URL_KEYS = ['q', 'prix', 'promo', 'avis', 'tri', 'plat', 'genre', 'page'];
+  const URL_KEYS = ['q', 'prixmin', 'prix', 'mode', 'promo', 'avis', 'tri', 'plat', 'genre', 'page'];
 
   // Les filtres en cours, sous la forme qu'ils prennent dans l'adresse (les favoris, personnels, n'y vont pas).
   function filterParams() {
     const params = new URLSearchParams();
     if (state.q) params.set('q', state.q);
+    if (state.minPrice) params.set('prixmin', state.minPrice);
     if (state.maxPrice < MAX_PRICE) params.set('prix', state.maxPrice);
     if (state.minDisc) params.set('promo', state.minDisc);
     if (state.minRev) params.set('avis', state.minRev);
     if (!popOnly()) params.set('tri', state.sorts.join(','));
+    if (state.modes.size) params.set('mode', [...state.modes].join(''));
     if (state.plats.size) params.set('plat', [...state.plats].join(''));
     if (state.genres.size) params.set('genre', [...state.genres].join(','));
     return params;
@@ -276,19 +279,28 @@
     };
     state.q = (params.get('q') || '').trim().slice(0, 80);
     state.maxPrice = num('prix', 1, MAX_PRICE, MAX_PRICE);
+    state.minPrice = num('prixmin', 0, state.maxPrice - 1, 0);
     state.minDisc = Math.round(num('promo', 0, 90, 0) / 5) * 5;
     state.minRev = [70, 85, 95].includes(+params.get('avis')) ? +params.get('avis') : 0;
     const asked = [...new Set((params.get('tri') || '').split(','))].filter(key => Object.hasOwn(sorters, key));
     if (asked.length) state.sorts = asked;
     for (const key of params.get('plat') || '') if ('mld'.includes(key)) state.plats.add(key);
-    for (const id of (params.get('genre') || '').split(',')) if (GENRES.has(+id)) state.genres.add(+id);
+    for (const key of params.get('mode') || '') if ('smc'.includes(key)) state.modes.add(key);
+    for (const id of (params.get('genre') || '').split(',')) {
+      if (GENRES.has(+id)) state.genres.add(+id);
+      // anciens liens : « Coop » et « Multijoueur » étaient des genres, ce sont maintenant des modes de jeu
+      else if (+id === 1685) state.modes.add('c');
+      else if (+id === 3859) state.modes.add('m');
+    }
     state.page = num('page', 1, 99999, 1);
 
     els.q.value = state.q;
     els.price.value = state.maxPrice;
+    els.priceMin.value = state.minPrice;
     els.disc.value = state.minDisc;
     $(`#rev${state.minRev}`).checked = true;
     paintSort();
+    $$('[data-mode]').forEach(chip => chip.setAttribute('aria-pressed', state.modes.has(chip.dataset.mode)));
     $$('[data-plat]').forEach(chip => chip.setAttribute('aria-pressed', state.plats.has(chip.dataset.plat)));
   }
 
@@ -317,20 +329,22 @@
   function shareFilters() {
     const query = filterParams().toString();
     const shown = state.view.length;
-    share(L(`${int(shown)} promo${shown > 1 ? 's' : ''} Steam à moins de ${state.maxPrice} €`,
-      `${int(shown)} Steam deal${shown > 1 ? 's' : ''} under €${state.maxPrice}`), HOME + (query ? `?${query}` : ''));
+    const from = state.minPrice, to = state.maxPrice;
+    share(L(`${int(shown)} promo${shown > 1 ? 's' : ''} Steam ${from ? `entre ${from} et ${to}` : `à moins de ${to}`} €`,
+      `${int(shown)} Steam deal${shown > 1 ? 's' : ''} ${from ? `from €${from} to €${to}` : `under €${to}`}`), HOME + (query ? `?${query}` : ''));
   }
 
   function applyFilters() {
-    const maxCents = state.maxPrice * 100;
+    const minCents = state.minPrice * 100, maxCents = state.maxPrice * 100;
     const words = state.q ? fold(state.q).split(/\s+/).filter(Boolean) : [];
-    const genres = [...state.genres], plats = [...state.plats];
+    const genres = [...state.genres], plats = [...state.plats], modes = [...state.modes];
     const out = [];
     for (const item of state.all) {
-      if (item.f > maxCents || item.d < state.minDisc) continue;
+      if (item.f < minCents || item.f > maxCents || item.d < state.minDisc) continue;
       if (state.onlyFavs && !account.favs.has(item.a)) continue;
       if (state.onlyNew && !item.isNew) continue;
       if (state.minRev && (!item.n || item.s < state.minRev)) continue;
+      if (modes.length && !modes.every(m => (item.m || '').includes(m))) continue;
       if (plats.length && !plats.every(p => item.p.includes(p))) continue;
       if (genres.length && !genres.every(g => item.g.includes(g))) continue;
       if (words.length && !words.every(w => item.q.includes(w))) continue;
@@ -407,7 +421,7 @@
     else if (!shown) els.count.textContent = L('Aucune offre', 'No deals');
     else els.count.innerHTML = `<b>${int(shown)}</b> ${L('offre', 'deal')}${shown > 1 ? 's' : ''}${filtered ? ` ${L('sur', 'of')} ${int(total)}` : ''}`;
     els.reset.hidden = !filtered;
-    els.filtersBtn.classList.toggle('is-active', state.maxPrice < MAX_PRICE || state.minDisc > 0 || state.minRev > 0 || !popOnly());
+    els.filtersBtn.classList.toggle('is-active', state.minPrice > 0 || state.maxPrice < MAX_PRICE || state.minDisc > 0 || state.minRev > 0 || !popOnly());
     els.empty.hidden = !(total && !shown);
     if (state.onlyFavs && !shown) {
       els.emptyTitle.textContent = account.favs.size ? L('Aucun favori en promo ici.', 'No favourite on sale here.') : L('Pas encore de favori.', 'No favourites yet.');
@@ -478,9 +492,12 @@
 
   /* ------------------------------------------------------------------ commandes */
   function paintDials() {
-    const price = +els.price.value, disc = +els.disc.value;
-    els.price.style.setProperty('--p', ((price - els.price.min) / (els.price.max - els.price.min)).toFixed(4));
-    els.priceOut.textContent = L(`${price} €`, `€${price}`);
+    const low = +els.priceMin.value, price = +els.price.value, disc = +els.disc.value;
+    const track = els.price.parentElement;
+    track.style.setProperty('--a', (low / MAX_PRICE).toFixed(4));
+    track.style.setProperty('--b', (price / MAX_PRICE).toFixed(4));
+    els.priceMin.style.zIndex = low > MAX_PRICE / 2 ? 2 : 1;      // poignées côte à côte à droite : celle du minimum reste attrapable
+    els.priceOut.textContent = L(`${low} – ${price} €`, `€${low} – €${price}`);
     els.disc.style.setProperty('--p', (disc / els.disc.max).toFixed(4));
     els.disc.style.setProperty('--glow', heat(Math.max(10, disc)).c);
     els.discOut.textContent = disc ? pct(disc) : L('toutes', 'any');
@@ -499,11 +516,13 @@
   }
 
   function resetFilters() {
-    Object.assign(state, { q: '', maxPrice: MAX_PRICE, minDisc: 0, minRev: 0, onlyFavs: false, onlyNew: false });
+    Object.assign(state, { q: '', minPrice: 0, maxPrice: MAX_PRICE, minDisc: 0, minRev: 0, onlyFavs: false, onlyNew: false });
     state.plats.clear();
+    state.modes.clear();
     state.genres.clear();
     els.q.value = '';
     els.price.value = MAX_PRICE;
+    els.priceMin.value = 0;
     els.disc.value = 0;
     $('#rev0').checked = true;
     $$('.chip[aria-pressed="true"]', els.deals).forEach(chip => chip.setAttribute('aria-pressed', 'false'));
@@ -532,7 +551,15 @@
     els.q.addEventListener('keydown', e => {
       if (e.key === 'Escape' && els.q.value) { els.q.value = ''; state.q = ''; refresh({ quick: true }); }
     });
-    els.price.addEventListener('input', () => { state.maxPrice = +els.price.value; paintDials(); quickRefresh(); });
+    // Budget : deux poignées sur la même ligne, toujours séparées d'au moins 1 €.
+    const onBudget = () => {
+      state.minPrice = +els.priceMin.value;
+      state.maxPrice = +els.price.value;
+      paintDials();
+      quickRefresh();
+    };
+    els.priceMin.addEventListener('input', () => { els.priceMin.value = Math.min(+els.priceMin.value, +els.price.value - 1); onBudget(); });
+    els.price.addEventListener('input', () => { els.price.value = Math.max(+els.price.value, +els.priceMin.value + 1); onBudget(); });
     els.disc.addEventListener('input', () => { state.minDisc = +els.disc.value; paintDials(); quickRefresh(); });
     $('#rev').addEventListener('change', e => { state.minRev = +e.target.value; refresh(); });
     // Tri : le menu reste ouvert pendant qu'on coche, et se ferme en cliquant ailleurs ou avec Échap.
@@ -542,7 +569,8 @@
       if (!option) return;
       const key = option.dataset.sort;
       const on = state.sorts.includes(key);
-      state.sorts = on ? state.sorts.filter(k => k !== key) : [...state.sorts, key];
+      const opposite = { cheap: 'dear', dear: 'cheap' }[key];       // ces deux-là s'annulent : l'un remplace l'autre
+      state.sorts = on ? state.sorts.filter(k => k !== key) : [...state.sorts.filter(k => k !== opposite), key];
       if (!state.sorts.length) state.sorts = ['pop'];
       paintSort();
       refresh();
@@ -564,6 +592,13 @@
       chip.setAttribute('aria-pressed', on);
       refresh();
     });
+
+    $$('[data-mode]').forEach(chip => chip.addEventListener('click', () => {
+      const key = chip.dataset.mode, on = !state.modes.has(key);
+      state.modes[on ? 'add' : 'delete'](key);
+      chip.setAttribute('aria-pressed', on);
+      refresh();
+    }));
 
     $$('[data-plat]').forEach(chip => chip.addEventListener('click', () => {
       const key = chip.dataset.plat, on = !state.plats.has(key);

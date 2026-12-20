@@ -155,10 +155,13 @@
             <span data-en="Filters">Filtres</span>
           </button>
 
-          <label class="dial">
-            <span class="dial__label" data-en-html="Max budget <output id=&quot;priceOut&quot; for=&quot;price&quot;>€30</output>">Budget max <output id="priceOut" for="price">30&nbsp;€</output></span>
-            <input id="price" type="range" min="1" max="30" step="1" value="30">
-          </label>
+          <div class="dial dial--range" role="group" aria-label="Budget" data-en-aria-label="Budget">
+            <span class="dial__label">Budget <output id="priceOut" for="priceMin price"></output></span>
+            <div class="range2">
+              <input id="priceMin" type="range" min="0" max="30" step="1" value="0" aria-label="Prix minimum" data-en-aria-label="Minimum price">
+              <input id="price" type="range" min="0" max="30" step="1" value="30" aria-label="Prix maximum" data-en-aria-label="Maximum price">
+            </div>
+          </div>
 
           <label class="dial dial--heat">
             <span class="dial__label" data-en-html="Min. discount <output id=&quot;discOut&quot; for=&quot;disc&quot;>any</output>">Réduction min. <output id="discOut" for="disc">toutes</output></span>
@@ -180,6 +183,7 @@
               <button type="button" class="sort__opt" data-sort="pop" aria-pressed="true"><span data-en="Popular">Populaires</span><i aria-hidden="true"></i></button>
               <button type="button" class="sort__opt" data-sort="hot" aria-pressed="false"><span data-en="Biggest discounts">Plus fortes réductions</span><i aria-hidden="true"></i></button>
               <button type="button" class="sort__opt" data-sort="cheap" aria-pressed="false"><span data-en="Cheapest">Moins chères</span><i aria-hidden="true"></i></button>
+              <button type="button" class="sort__opt" data-sort="dear" aria-pressed="false"><span data-en="Most expensive">Plus chères</span><i aria-hidden="true"></i></button>
               <button type="button" class="sort__opt" data-sort="save" aria-pressed="false"><span data-en="Biggest savings">Plus grosses économies</span><i aria-hidden="true"></i></button>
               <button type="button" class="sort__opt" data-sort="rated" aria-pressed="false"><span data-en="Best rated">Mieux notées</span><i aria-hidden="true"></i></button>
               <button type="button" class="sort__opt" data-sort="soon" aria-pressed="false"><span data-en="Ending soon">Se terminent bientôt</span><i aria-hidden="true"></i></button>
@@ -201,11 +205,19 @@
           <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78z"/></svg>
           <span data-en="My favourites">Mes favoris</span><small id="favCount">0</small>
         </button>
+        <div class="toggles">
+        <div class="plats-filter" role="group" aria-label="Mode de jeu" data-en-aria-label="Game mode">
+          <span data-en="Play">Jouer en</span>
+          <button type="button" class="chip chip--sm" data-mode="s" aria-pressed="false" data-en="Solo">Solo</button>
+          <button type="button" class="chip chip--sm" data-mode="m" aria-pressed="false" data-en="Multiplayer">Multijoueur</button>
+          <button type="button" class="chip chip--sm" data-mode="c" aria-pressed="false" data-en="Co-op">Coop</button>
+        </div>
         <div class="plats-filter" role="group" aria-label="Compatibilité" data-en-aria-label="Compatibility">
           <span data-en="Runs on">Compatible</span>
           <button type="button" class="chip chip--sm" data-plat="m" aria-pressed="false">macOS</button>
           <button type="button" class="chip chip--sm" data-plat="l" aria-pressed="false">Linux</button>
           <button type="button" class="chip chip--sm" data-plat="d" aria-pressed="false" title="Jeux vérifiés par Valve pour le Steam Deck" data-en-title="Games verified by Valve for the Steam Deck">Steam Deck</button>
+        </div>
         </div>
       </div>
 
