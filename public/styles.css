@@ -1204,7 +1204,7 @@ input[type="range"]:focus-visible::-webkit-slider-thumb { outline: 2px solid var
   grid-template-columns: minmax(200px, 300px) minmax(0, 1.2fr) minmax(0, 1fr);
   align-items: start;
   gap: 28px;
-  scroll-margin: 110px 0 24px;
+  scroll-margin: 170px 0 24px;
   padding: 26px;
   border: 1px solid color-mix(in oklab, var(--heat) 55%, var(--line));
   border-radius: var(--r-lg);
@@ -1489,6 +1489,45 @@ input[type="range"]:focus-visible::-webkit-slider-thumb { outline: 2px solid var
 .card__hist.is-best { border-color: transparent; background: rgb(93 226 165 / .14); color: var(--good); }
 .card .rev { padding-right: 38px; }
 .card--low .rev { padding-right: 118px; }
+
+/* prix cible : même formulaire dans la fiche et dans la liste de souhaits */
+.wish { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; margin-top: 16px; }
+.wish label {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  height: 44px;
+  padding: 0 14px;
+  border: 1px solid var(--line-2);
+  border-radius: 14px;
+  background: rgb(255 255 255 / .05);
+  font-size: .9rem;
+  color: var(--ink-2);
+}
+.wish label:focus-within { border-color: var(--t5); }
+.wish input { width: 66px; padding: 0; border: 0; outline: 0; background: none; font: 700 1rem/1 var(--font-mono); text-align: right; color: var(--ink); }
+.wish input::placeholder { font-weight: 500; font-size: .84rem; color: var(--ink-3); }
+.wish button { min-height: 44px; padding: 0 14px; border: 1px solid var(--t4); border-radius: 14px; background: none; font: 700 .88rem/1 var(--font-ui); color: var(--t5); }
+.wish button:hover { background: rgb(255 138 28 / .14); }
+.wish .wish__off { border-color: transparent; color: var(--ink-2); }
+.wish button[hidden] { display: none; }
+.wish p { flex-basis: 100%; font-size: .82rem; line-height: 1.4; color: var(--ink-3); }
+.wish p.is-bad { color: var(--bad); }
+
+.wishes h2 { padding-right: 44px; }
+.wishes ul { margin: 14px 0 0; padding: 0; list-style: none; }
+.wishes li { padding: 18px 0; border-top: 1px solid var(--line); }
+.wishes li:first-child { border-top: 0; }
+.wishes .wish { margin-top: 12px; }
+.wishes__row { display: grid; grid-template-columns: minmax(0, 1fr) auto auto; align-items: center; gap: 12px; }
+.wishes__row a { font-weight: 700; color: var(--ink); text-decoration: none; overflow-wrap: anywhere; }
+.wishes__row a:hover { color: var(--t5); }
+.wishes__price { font: 700 .95rem/1 var(--font-mono); white-space: nowrap; color: var(--ink-2); }
+.wishes__price small { font-size: .78rem; color: var(--ink-3); }
+.wishes__price.is-hit { color: var(--good); }
+.wishes__del { width: 36px; height: 36px; padding: 0; border: 0; border-radius: 50%; background: none; font: 400 1.3rem/1 var(--font-ui); color: var(--ink-3); }
+.wishes__del:hover { background: rgb(255 255 255 / .1); color: var(--ink); }
+.wishes__more { font-size: .9rem; line-height: 1.5; color: var(--ink-3); }
 
 /* historique des prix, dans la fiche */
 [data-histo] { min-height: 220px; }

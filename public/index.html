@@ -42,7 +42,7 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link rel="preconnect" href="https://shared.fastly.steamstatic.com">
   <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,300..800&family=Climate+Crisis:YEAR@1979..2050&family=JetBrains+Mono:wght@400..800&display=swap">
-  <link rel="stylesheet" href="styles.css?v=2.0">
+  <link rel="stylesheet" href="styles.css?v=2.1">
 </head>
 <body>
 
@@ -275,7 +275,8 @@
   <div class="menu" id="accountMenu" popover>
     <p class="menu__who" data-en-html="Signed in as <b id=&quot;menuName&quot;></b>">Connecté en tant que <b id="menuName"></b></p>
     <button type="button" id="menuFavs" data-en-html="My favourites <small id=&quot;menuFavCount&quot;>0</small>">Mes favoris <small id="menuFavCount">0</small></button>
-    <button type="button" id="menuAlerts" aria-pressed="false" title="Reçois un e-mail quand un de tes favoris revient en promo" data-en-title="Get an email when one of your favourites is back on sale" data-en-html="Email alerts <small>No</small>" hidden>Alertes par e-mail <small>Non</small></button>
+    <button type="button" id="menuWish" data-en-html="My wishlist <small id=&quot;menuWishCount&quot;>0</small>">Ma liste de souhaits <small id="menuWishCount">0</small></button>
+    <button type="button" id="menuAlerts" aria-pressed="false" title="Reçois un e-mail quand un de tes favoris revient en promo ou atteint ton prix" data-en-title="Get an email when one of your favourites is back on sale or reaches your price" data-en-html="Email alerts <small>No</small>" hidden>Alertes par e-mail <small>Non</small></button>
     <button type="button" id="menuLogout" data-en="Sign out">Se déconnecter</button>
     <button type="button" id="menuDelete" class="menu__danger" data-en="Delete this account">Supprimer ce compte</button>
   </div>
@@ -330,9 +331,18 @@
     <p class="auth__note" id="authNote" data-en="Your account and favourites are stored in this browser, on this device. Nothing is sent over the Internet.">Ton compte et tes favoris sont enregistrés dans ce navigateur, sur cet appareil. Rien n'est envoyé sur Internet.</p>
   </dialog>
 
+  <!-- Liste de souhaits : les favoris, leur prix du moment et le prix demandé -->
+  <dialog class="auth wishes" id="wishes" aria-labelledby="wishTitle">
+    <button type="button" class="auth__close" id="wishClose" aria-label="Fermer" data-en-aria-label="Close">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg>
+    </button>
+    <h2 id="wishTitle" data-en="My wishlist">Ma liste de souhaits</h2>
+    <ul id="wishList"></ul>
+  </dialog>
+
   <div class="toast" id="toast" role="status" aria-live="polite"></div>
 
   <script src="config.js" defer></script>
-  <script src="app.js?v=2.0" defer></script>
+  <script src="app.js?v=2.1" defer></script>
 </body>
 </html>

@@ -132,9 +132,9 @@ jobs:
           git push -q --force "https://x-access-token:$GH_TOKEN@github.com/${{ github.repository }}.git" historique
           echo "sauvegardé"
 
-      # E-mail aux comptes qui ont activé les alertes, quand un de leurs favoris revient en promo.
+      # E-mail aux comptes qui ont activé les alertes, quand un de leurs favoris revient en promo ou atteint leur prix.
       # Sans les trois secrets du dépôt, cette étape ne fait rien. Un échec ici ne touche pas au site.
-      - name: Prévenir des favoris revenus en promo
+      - name: Prévenir des favoris en promo et des prix atteints
         continue-on-error: true
         env:
           SUPABASE_SECRET: ${{ secrets.SUPABASE_SECRET }}

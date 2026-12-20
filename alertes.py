@@ -1,10 +1,12 @@
 #!/usr/bin/env python3
-"""Prévient par e-mail les comptes dont un favori vient de revenir en promo.
+"""Prévient par e-mail les comptes dont un favori revient en promo ou atteint le prix demandé.
 
     python3 alertes.py <deals.json d'avant> <deals.json d'après> [--essai] [--comptes fichier.json]
 
 Lancé par la publication automatique, juste après la mise en ligne des nouveaux prix.
-Un jeu « revient en promo » s'il est dans le relevé d'après et pas dans celui d'avant.
+Favori sans prix cible : l'e-mail part quand le jeu « revient en promo », c'est-à-dire quand il est
+dans le relevé d'après et pas dans celui d'avant.
+Favori avec un prix cible : l'e-mail part quand le jeu passe à ce prix ou en dessous, et pas avant.
 Seuls les comptes qui ont activé « Alertes par e-mail » sur le site reçoivent quelque chose.
 
 Réglages, lus dans l'environnement (des « secrets » du dépôt GitHub, jamais écrits dans le code) :
@@ -38,6 +40,8 @@ SITE = "https://daniyk-rgb.github.io/sous30/"
 STORE = "https://store.steampowered.com/"
 MAX_EMAILS = 300          # plafond par passage, bien sous la limite quotidienne de Gmail
 MAX_GAMES = 12            # jeux détaillés dans un même e-mail
+TARGET_MIN, TARGET_MAX = 50, 2999      # prix cibles acceptés, en centimes (mêmes bornes que le site)
+TARGET_LIMIT = 50         # prix cibles lus par compte
 
 
 def log(message: str) -> None:
@@ -80,16 +84,38 @@ def fetch_accounts(base: str, secret: str) -> list[dict]:
     return accounts
 
 
-def wanted(account: dict, back: dict[int, dict]) -> list[dict]:
-    """Les favoris de ce compte qui viennent de revenir en promo (vide si les alertes sont coupées)."""
+def read_targets(raw: object) -> dict[int, int]:
+    """Les prix cibles d'un compte. Chacun peut écrire ce qu'il veut dans son compte : tout est vérifié ici."""
+    targets: dict[int, int] = {}
+    if not isinstance(raw, dict):
+        return targets
+    for key, value in list(raw.items())[:TARGET_LIMIT]:
+        price = value[0] if isinstance(value, list) and value else None
+        if re.fullmatch(r"[0-9]{1,9}", str(key)) and type(price) is int and TARGET_MIN <= price <= TARGET_MAX:
+            targets[int(key)] = price
+    return targets
+
+
+def wanted(account: dict, before: dict[int, dict], after: dict[int, dict]) -> list[dict]:
+    """Les favoris de ce compte à signaler (vide si les alertes sont coupées). « but » : prix cible atteint."""
     meta = account.get("user_metadata") or {}
     if meta.get("alerts") is not True or not account.get("email"):
         return []
     favs = meta.get("favs")
     if not isinstance(favs, list):
         return []
-    games = [back[fav] for fav in favs if isinstance(fav, int) and fav in back]
-    return sorted(games, key=lambda item: -item["d"])
+    targets, games = read_targets(meta.get("targets")), []
+    for fav in dict.fromkeys(fav for fav in favs if type(fav) is int):
+        item, old = after.get(fav), before.get(fav)
+        if not item:
+            continue
+        target = targets.get(fav)
+        if target is None:
+            if old is None:
+                games.append(item)
+        elif item["f"] <= target and (old is None or old["f"] > target):
+            games.append({**item, "but": target})
+    return sorted(games, key=lambda item: ("but" not in item, -item["d"]))
 
 
 def compose(sender: str, to: str, games: list[dict], lang: str = "fr") -> EmailMessage:
@@ -97,18 +123,27 @@ def compose(sender: str, to: str, games: list[dict], lang: str = "fr") -> EmailM
     en = lang == "en"
     count = len(games)
     first = games[0]
+    hits = sum("but" in item for item in games)      # combien ont atteint le prix demandé
     if en:
-        subject = (f"{first['t']} is back on sale: −{first['d']}%" if count == 1
-                   else f"{count} of your favourites are back on sale")
+        subject = (f"{first['t']} has reached your price: €{first['f'] / 100:.2f}" if count == hits == 1
+                   else f"{first['t']} is back on sale: −{first['d']}%" if count == 1
+                   else f"{count} games have reached your price" if hits == count
+                   else f"{count} of your favourites are back on sale" if not hits
+                   else f"{count} of your favourites are at a good price")
     else:
-        subject = (f"{first['t']} est de retour en promo : −{first['d']} %" if count == 1
-                   else f"{count} de tes favoris sont de retour en promo")
+        subject = (f"{first['t']} a atteint ton prix : {euros(first['f'])}" if count == hits == 1
+                   else f"{first['t']} est de retour en promo : −{first['d']} %" if count == 1
+                   else f"{count} jeux ont atteint ton prix" if hits == count
+                   else f"{count} de tes favoris sont de retour en promo" if not hits
+                   else f"{count} de tes favoris sont à un bon prix")
     shown, more = games[:MAX_GAMES], count - MAX_GAMES
     lines, rows = [], []
     for item in shown:
         link = f"{STORE}{item.get('u') or 'app/' + str(item['a'])}/"
         price = (f"€{item['f'] / 100:.2f} instead of €{item['o'] / 100:.2f} (−{item['d']}%)" if en
                  else f"{euros(item['f'])} au lieu de {euros(item['o'])} (−{item['d']} %)")
+        if "but" in item:
+            price += f" — you asked for €{item['but'] / 100:.2f}" if en else f" — tu avais demandé {euros(item['but'])}"
         colon = ":" if en else " :"
         lines.append(f"- {item['t']}{colon} {price}\n  {link}")
         rows.append(
@@ -116,15 +151,17 @@ def compose(sender: str, to: str, games: list[dict], lang: str = "fr") -> EmailM
             f'{html.escape(item["t"])}</a><br>{html.escape(price)}</li>')
     if en:
         extra = f"… and {more} more on the site." if more > 0 else ""
-        intro = "A game you added to your favourites is back on sale:" if count == 1 \
-            else "Games you added to your favourites are back on sale:"
+        intro = ("Good news from your wishlist:" if hits
+                 else "A game you added to your favourites is back on sale:" if count == 1
+                 else "Games you added to your favourites are back on sale:")
         stop = "To stop these emails: open the site, click your name at the top right, " \
                "then “Email alerts” to switch it to “No”."
         hello, all_deals, see_all, site = "Hi,", "All deals:", "See all deals", SITE + "?lang=en"
     else:
         extra = f"… et {more} autre{'s' if more > 1 else ''} sur le site." if more > 0 else ""
-        intro = "Un jeu que tu as mis en favori est de retour en promo :" if count == 1 \
-            else "Des jeux que tu as mis en favori sont de retour en promo :"
+        intro = ("Bonne nouvelle pour ta liste de souhaits :" if hits
+                 else "Un jeu que tu as mis en favori est de retour en promo :" if count == 1
+                 else "Des jeux que tu as mis en favori sont de retour en promo :")
         stop = "Pour ne plus recevoir ces e-mails : ouvre le site, clique sur ton nom en haut à droite, " \
                "puis sur « Alertes par e-mail » pour le passer sur « Non »."
         hello, all_deals, see_all, site = "Salut,", "Toutes les promos :", "Voir toutes les promos", SITE
@@ -180,9 +217,10 @@ def main() -> int:
     if not after or len(before) < len(after) * .5:
         log(f"relevé d'avant absent ou trop court ({len(before)} offres contre {len(after)}) : aucun envoi")
         return 0
-    back = {appid: item for appid, item in after.items() if appid not in before}
-    log(f"{len(back)} jeux revenus en promo depuis le relevé précédent")
-    if not back:
+    back = sum(appid not in before for appid in after)
+    lower = sum(appid in before and item["f"] < before[appid]["f"] for appid, item in after.items())
+    log(f"depuis le relevé précédent : {back} jeux revenus en promo, {lower} prix en baisse")
+    if not back and not lower:
         return 0
 
     if accounts_file:
@@ -193,7 +231,7 @@ def main() -> int:
         log("essai sans liste de comptes : ajoute --comptes fichier.json")
         return 0
     mails = [(account["email"], games, (account.get("user_metadata") or {}).get("lang"))
-             for account in accounts if (games := wanted(account, back))]
+             for account in accounts if (games := wanted(account, before, after))]
     log(f"{len(accounts)} comptes, {len(mails)} à prévenir")
     if len(mails) > MAX_EMAILS:
         log(f"plafond de {MAX_EMAILS} e-mails par passage : les suivants ne sont pas prévenus cette fois")

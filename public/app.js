@@ -74,7 +74,8 @@
     barAnchor: $('#barAnchor'), footTime: $('#footTime'), deals: $('#offres'),
     emptyTitle: $('#emptyTitle'), emptyText: $('#emptyText'), favChip: $('#favChip'), filtersBtn: $('#filtersBtn'), newChip: $('#newChip'), newCount: $('#newCount'), favCount: $('#favCount'),
     accountBtn: $('#accountBtn'), accountAvatar: $('#accountAvatar'), accountLabel: $('#accountLabel'),
-    menu: $('#accountMenu'), menuName: $('#menuName'), menuFavs: $('#menuFavs'), menuFavCount: $('#menuFavCount'),
+    menu: $('#accountMenu'), menuName: $('#menuName'), menuFavs: $('#menuFavs'), menuFavCount: $('#menuFavCount'), menuWish: $('#menuWish'), menuWishCount: $('#menuWishCount'),
+    wishes: $('#wishes'), wishList: $('#wishList'),
     menuLogout: $('#menuLogout'), menuAlerts: $('#menuAlerts'), menuDelete: $('#menuDelete'),
     auth: $('#auth'), authTitle: $('#authTitle'), authHint: $('#authHint'), authForm: $('#authForm'),
     authSwitch: $('#authSwitch'), authLost: $('#authLost'), authSocial: $('#authSocial'), authNote: $('#authNote'),
@@ -718,7 +719,7 @@
     // « / » place le curseur dans la recherche
     addEventListener('keydown', e => {
       if (e.key !== '/' || e.ctrlKey || e.metaKey || e.altKey) return;
-      if (els.auth.open || /^(INPUT|TEXTAREA|SELECT)$/.test(document.activeElement.tagName)) return;
+      if (els.auth.open || els.wishes.open || /^(INPUT|TEXTAREA|SELECT)$/.test(document.activeElement.tagName)) return;
       e.preventDefault();
       els.q.focus();
     });
@@ -959,7 +960,7 @@
     if (!user) {
       if (!account.id) return;
       const wasFiltered = state.onlyFavs;
-      Object.assign(account, { id: '', name: '', favs: new Set(), alerts: false });
+      Object.assign(account, { id: '', name: '', favs: new Set(), targets: new Map(), alerts: false });
       paintAccount();
       if (wasFiltered) refresh({ snap: false });
       return;
@@ -969,10 +970,11 @@
       || meta.user_name || (user.email || '').split('@')[0] || L('Mon compte', 'My account');
     // Même compte déjà chargé : on garde les favoris en mémoire, plus récents que ceux du serveur.
     const favs = account.id === user.id ? account.favs : new Set(Array.isArray(meta.favs) ? meta.favs : []);
+    const targets = account.id === user.id ? account.targets : readTargets(meta.targets);
     const alerts = account.id === user.id ? account.alerts : meta.alerts === true;
     // Les alertes sont écrites dans la langue du site : on la range avec le compte si elle a changé.
     if (alerts && account.id !== user.id && meta.lang !== LANG && cloud) cloud.auth.updateUser({ data: { lang: LANG } });
-    Object.assign(account, { id: user.id, name, favs, alerts });
+    Object.assign(account, { id: user.id, name, favs, targets, alerts });
     paintAccount();
   }
 
@@ -1012,8 +1014,23 @@
   const CHART = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 4v16h18"/><path d="M7 8h4v5h4v3h5"/></svg>';
   const SHARE = '<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="18" cy="5" r="3"/><circle cx="6" cy="12" r="3"/><circle cx="18" cy="19" r="3"/><path d="m8.6 13.5 6.8 4M15.4 6.5l-6.8 4"/></svg>';
   const USER_ICON ='<svg viewBox="0 0 24 24"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg>';
-  const account = { id: '', name: '', favs: new Set(), alerts: false };   // compte connecté (id vide : personne)
+  const account = { id: '', name: '', favs: new Set(), targets: new Map(), alerts: false };   // compte connecté (id vide : personne)
   let pendingFav = 0;                                      // jeu à mettre en favori une fois connecté
+  let pendingTarget = null;                                // … et le prix demandé pour lui
+
+  /* Prix cibles : { numéro du jeu : [prix en centimes, titre] }, rangés avec les favoris du compte.
+     Le titre sert à nommer le jeu dans la liste de souhaits quand il n'est plus en promo. */
+  const TARGET_MIN = 50, TARGET_MAX = MAX_PRICE * 100 - 1, TARGET_LIMIT = 50;
+  function readTargets(raw) {
+    const out = new Map();
+    if (!raw || typeof raw !== 'object') return out;
+    for (const [key, value] of Object.entries(raw).slice(0, TARGET_LIMIT)) {
+      if (!Array.isArray(value) || !/^\d{1,9}$/.test(key)) continue;
+      if (Number.isInteger(value[0]) && value[0] >= TARGET_MIN && value[0] <= TARGET_MAX) out.set(+key, { p: value[0], t: String(value[1] || '').slice(0, 40) });
+    }
+    return out;
+  }
+  const packTargets = () => Object.fromEntries([...account.targets].map(([id, { p, t }]) => [id, [p, t]]));
 
   const vault = {
     all() {
@@ -1071,7 +1088,7 @@
 
   function closeSession() {
     const wasFiltered = state.onlyFavs;
-    Object.assign(account, { id: '', name: '', favs: new Set(), alerts: false });
+    Object.assign(account, { id: '', name: '', favs: new Set(), targets: new Map(), alerts: false });
     if (ONLINE && cloud) cloud.auth.signOut();
     else vault.setSession('');
     paintAccount();
@@ -1093,7 +1110,7 @@
   function saveFavs() {
     if (ONLINE) {              // en ligne : les favoris sont rangés avec le compte, après une courte pause
       clearTimeout(favTimer);
-      favTimer = setTimeout(() => { if (cloud && account.id) cloud.auth.updateUser({ data: { favs: [...account.favs] } }); }, 700);
+      favTimer = setTimeout(() => { if (cloud && account.id) cloud.auth.updateUser({ data: { favs: [...account.favs], targets: packTargets() } }); }, 700);
       return;
     }
     const all = vault.all();
@@ -1114,7 +1131,7 @@
       paintAccount();
       return toast(L('Le réglage n’a pas pu être enregistré. Réessaie dans un instant.', 'The setting couldn’t be saved. Try again in a moment.'));
     }
-    toast(wanted ? L('C’est noté : tu recevras un e-mail quand un favori revient en promo.', 'Got it: you’ll get an email when a favourite is back on sale.')
+    toast(wanted ? L('C’est noté : tu recevras un e-mail quand un favori revient en promo ou atteint ton prix.', 'Got it: you’ll get an email when a favourite is back on sale or reaches your price.')
       : L('Alertes par e-mail arrêtées.', 'Email alerts turned off.'));
   }
 
@@ -1127,7 +1144,9 @@
     const onSale = account.favs.size ? state.all.reduce((n, item) => n + (account.favs.has(item.a) ? 1 : 0), 0) : 0;
     els.favCount.textContent = onSale;
     els.menuFavCount.textContent = onSale;
+    els.menuWishCount.textContent = account.favs.size;
     paintFicheFav();
+    paintWishes();
     for (const button of $$('.card__fav', els.grid)) {
       const on = account.favs.has(+button.dataset.fav);
       button.setAttribute('aria-pressed', on);
@@ -1159,6 +1178,7 @@
     }
     const on = !account.favs.has(appid);
     account.favs[on ? 'add' : 'delete'](appid);
+    if (!on) account.targets.delete(appid);
     saveFavs();
     paintFavs();
     if (on) {
@@ -1167,6 +1187,132 @@
     } else if (state.onlyFavs) {
       refresh({ quick: true, keep: true, snap: false });
     }
+  }
+
+  /* ------------------------------------------------------------------ prix cible et liste de souhaits
+     Le même petit formulaire sert dans la fiche d'un jeu et dans la liste de souhaits. */
+  const gameById = id => state.all.find(entry => entry.a === id);
+
+  function wishFormHTML(id) {
+    const item = gameById(id), title = item ? item.t : (account.targets.get(id) || {}).t || '';
+    const example = item ? Math.max(1, Math.floor(item.f * .75 / 100)) : 5;
+    return `<form class="wish" data-wish="${id}" novalidate><label><span>${L('Me prévenir à', 'Alert me at')}</span>`
+      + `<input type="text" inputmode="decimal" autocomplete="off" maxlength="5" placeholder="${L('ex.', 'e.g.')} ${example}" aria-label="${L('Prix demandé en euros pour', 'Target price in euros for')} ${esc(title)}"><span>€</span></label>`
+      + `<button type="submit" class="wish__ok"></button><button type="button" class="wish__off" data-untarget="${id}">${L('Retirer le prix', 'Remove price')}</button>`
+      + '<p role="status"></p></form>';
+  }
+
+  // Met les formulaires à jour, sans effacer ce que la personne est en train d'écrire.
+  function paintWishes() {
+    for (const form of $$('[data-wish]')) {
+      const target = account.targets.get(+form.dataset.wish);
+      const key = `${target ? target.p : 0}|${account.alerts}|${Boolean(account.id)}`;
+      if (form.dataset.key === key) continue;
+      form.dataset.key = key;
+      if (target) $('input', form).value = (target.p / 100).toFixed(target.p % 100 ? 2 : 0).replace('.', L(',', '.'));
+      else if (form.dataset.had) $('input', form).value = '';
+      form.dataset.had = target ? '1' : '';
+      $('.wish__ok', form).textContent = target ? L('Changer', 'Change') : L('Me prévenir', 'Alert me');
+      $('.wish__off', form).hidden = !target;
+      wishSay(form, !account.id ? L('Par e-mail. Il faut un compte.', 'By email. You need an account.')
+        : target && account.alerts ? L(`Tu recevras un e-mail à ${eur(target.p)} ou moins.`, `You’ll get an email at ${eur(target.p)} or less.`)
+          : target ? L('Tes alertes par e-mail sont coupées. Clique sur « Changer » pour les remettre.', 'Your email alerts are off. Click “Change” to turn them back on.')
+            : account.alerts ? L('Par e-mail, quand le jeu arrive à ce prix.', 'By email, when the game reaches this price.')
+              : L('Par e-mail. Ça active aussi les alertes de tous tes favoris.', 'By email. This also turns on alerts for all your favourites.'));
+    }
+  }
+
+  function wishSay(form, message, bad = false) {
+    const line = $('p', form);
+    line.textContent = message;
+    line.classList.toggle('is-bad', bad);
+  }
+
+  function submitWish(form) {
+    const id = +form.dataset.wish, text = $('input', form).value.trim();
+    const cents = /^\d{1,2}([.,]\d{1,2})?$/.test(text) ? Math.round(parseFloat(text.replace(',', '.')) * 100) : 0;
+    if (cents < TARGET_MIN || cents > TARGET_MAX) {
+      $('input', form).focus();
+      return wishSay(form, L('Écris un prix entre 0,50 et 29,99.', 'Type a price between 0.50 and 29.99.'), true);
+    }
+    if (!account.id) {
+      openAuth(L('Connecte-toi pour être prévenu à ce prix.', 'Sign in to be alerted at this price.'));
+      pendingTarget = { id, cents };
+      return;
+    }
+    saveTarget(id, cents);
+  }
+
+  async function saveTarget(id, cents) {
+    const item = gameById(id), old = account.targets.get(id);
+    const tell = (message, bad) => {
+      const forms = $$(`[data-wish="${id}"]`);
+      if (forms.length) forms.forEach(form => wishSay(form, message, bad)); else toast(message);
+    };
+    if (!old && account.targets.size >= TARGET_LIMIT) {
+      return tell(L(`Tu as déjà ${TARGET_LIMIT} prix cibles. Retires-en un d’abord.`, `You already have ${TARGET_LIMIT} target prices. Remove one first.`), true);
+    }
+    const before = { favs: new Set(account.favs), targets: new Map(account.targets), alerts: account.alerts }, owner = account.id;
+    account.favs.add(id);
+    account.targets.set(id, { p: cents, t: (item ? item.t : old ? old.t : '').slice(0, 40) });
+    account.alerts = true;             // demander un prix, c'est demander l'e-mail : le formulaire le dit avant le clic
+    clearTimeout(favTimer);
+    paintAccount();
+    const { error } = await cloud.auth.updateUser({ data: { favs: [...account.favs], targets: packTargets(), alerts: true, lang: LANG } });
+    if (account.id !== owner) return;
+    if (error) {
+      Object.assign(account, before);
+      paintAccount();
+      return tell(L('Le prix n’a pas pu être enregistré. Réessaie dans un instant.', 'The price couldn’t be saved. Try again in a moment.'), true);
+    }
+    tell(item && item.f <= cents
+      ? L(`Il est déjà à ${eur(item.f)} ! Tu recevras un e-mail s’il remonte puis revient à ce prix.`, `It’s already ${eur(item.f)}! You’ll get an email if it goes up and comes back to this price.`)
+      : L(`C’est noté : tu recevras un e-mail à ${eur(cents)} ou moins.`, `Got it: you’ll get an email at ${eur(cents)} or less.`));
+  }
+
+  // La liste : les jeux en promo d'abord, puis ceux qui n'y sont plus mais dont on connaît le nom.
+  function renderWishes() {
+    const rows = [], away = [];
+    let unnamed = 0;
+    for (const id of account.favs) {
+      const item = gameById(id), target = account.targets.get(id);
+      if (item) rows.push({ id, title: item.t, item, hit: target && item.f <= target.p });
+      else if (target && target.t) away.push({ id, title: target.t });
+      else unnamed++;
+    }
+    rows.sort((a, b) => Boolean(b.hit) - Boolean(a.hit) || a.title.localeCompare(b.title));
+    els.wishList.innerHTML = [...rows, ...away].map(({ id, title, item, hit }) => `<li><div class="wishes__row">`
+      + `<a href="${esc(item ? storeURL(item) : `${STORE}app/${id}/`)}" target="_blank" rel="noopener">${esc(title)}</a>`
+      + `<span class="wishes__price${hit ? ' is-hit' : ''}">${item ? `${eur(item.f)} <small>${pct(item.d)}</small>` : L('hors promo', 'not on sale')}</span>`
+      + `<button type="button" class="wishes__del" data-unwish="${id}" title="${L('Retirer de la liste', 'Remove from the list')}" aria-label="${L('Retirer de la liste :', 'Remove from the list:')} ${esc(title)}">×</button></div>`
+      + `${ONLINE ? wishFormHTML(id) : ''}</li>`).join('')
+      + (unnamed ? `<li class="wishes__more">${L(`${unnamed} autre${unnamed > 1 ? 's' : ''} favori${unnamed > 1 ? 's' : ''} hors promo en ce moment.`, `${unnamed} more favourite${unnamed > 1 ? 's' : ''} not on sale right now.`)}</li>` : '')
+      + (account.favs.size ? '' : `<li class="wishes__more">${L('Ta liste est vide. Ouvre un jeu et écris ton prix, ou touche son cœur.', 'Your list is empty. Open a game and type your price, or tap its heart.')}</li>`);
+    paintWishes();
+  }
+
+  function bindWishes() {
+    els.menuWish.addEventListener('click', () => { els.menu.hidePopover(); renderWishes(); els.wishes.showModal(); });
+    $('#wishClose').addEventListener('click', () => els.wishes.close());
+    els.wishes.addEventListener('click', e => {
+      const gone = e.target.closest('[data-unwish]');
+      if (gone) { toggleFav(+gone.dataset.unwish, gone); renderWishes(); $('#wishClose').focus(); return; }
+      if (e.target !== els.wishes) return;         // clic à côté de la fenêtre : on la ferme
+      const box = els.wishes.getBoundingClientRect();
+      if (e.clientX < box.left || e.clientX > box.right || e.clientY < box.top || e.clientY > box.bottom) els.wishes.close();
+    });
+    document.addEventListener('submit', e => {
+      const form = e.target.closest('[data-wish]');
+      if (form) { e.preventDefault(); submitWish(form); }
+    });
+    document.addEventListener('click', e => {
+      const off = e.target.closest('[data-untarget]');
+      if (!off) return;
+      account.targets.delete(+off.dataset.untarget);
+      $('input', off.form).focus();
+      saveFavs();
+      paintWishes();
+    });
   }
 
   function showFavs(on) {
@@ -1297,7 +1443,7 @@
       + `<p class="fiche__price"><span class="fiche__pct">${pct(item.d)}</span><b>${item.f ? eur(item.f) : L('Gratuit', 'Free')}</b><s>${eur(item.o)}</s><em>${L('tu économises', 'you save')} ${eur(item.e)}</em></p>`
       + `<div class="fiche__acts"><a class="btn" href="${esc(storeURL(item))}" target="_blank" rel="noopener">${L('Voir sur Steam', 'View on Steam')}</a>`
       + `<button type="button" class="fiche__act fiche__fav" data-fav="${item.a}">${HEART}<span></span></button>`
-      + `<button type="button" class="fiche__act" data-share="${item.a}">${SHARE}<span>${L('Partager', 'Share')}</span></button></div>`
+      + `<button type="button" class="fiche__act" data-share="${item.a}">${SHARE}<span>${L('Partager', 'Share')}</span></button></div>${ONLINE ? wishFormHTML(item.a) : ''}`
       + `<dl class="fiche__facts">${row(L('Avis', 'Reviews'), item.c ? `${esc(grade)} · ${item.s}${L(' %', '%')} ${L('sur', 'of')} ${int(item.n)}` : L('Pas encore assez d’avis', 'Not enough reviews yet'))}`
       + row(L('Fin de la promo', 'Sale ends'), left && `${end} (${left.text})`)
       + row(L('Sortie', 'Released'), item.y > 0 && dayText(item.y))
@@ -1336,6 +1482,7 @@
     Object.assign(fiche, { box, id: appid, from: els.rail.contains(link) ? 'rail' : 'grid', link });
     placeFiche();
     paintFicheFav();
+    paintWishes();
     box.focus({ preventScroll: true });
     box.scrollIntoView({ behavior: reduceMotion.matches ? 'auto' : 'smooth', block: 'nearest' });
     loadHistory(item, $('[data-histo]', box));
@@ -1374,7 +1521,7 @@
       if (fiche.link === link) closeFiche({ focus: true }); else openFiche(+link.dataset.open, link);
     });
     addEventListener('keydown', e => {
-      if (e.key === 'Escape' && fiche.from && els.sortMenu.hidden && !els.auth.open && e.target !== els.q) closeFiche({ focus: true });
+      if (e.key === 'Escape' && fiche.from && els.sortMenu.hidden && !els.auth.open && !els.wishes.open && e.target !== els.q) closeFiche({ focus: true });
     });
   }
 
@@ -1456,7 +1603,7 @@
       }
     });
     els.authClose.addEventListener('click', () => els.auth.close());
-    els.auth.addEventListener('close', () => { pendingFav = 0; });
+    els.auth.addEventListener('close', () => { pendingFav = 0; pendingTarget = null; });
     els.auth.addEventListener('click', e => {       // clic à côté de la fenêtre : on la ferme
       if (e.target !== els.auth) return;
       const box = els.auth.getBoundingClientRect();
@@ -1491,6 +1638,7 @@
           'Almost done: open the email you just received and click the link to activate your account.'), true);
       }
       if (pendingFav) { account.favs.add(pendingFav); saveFavs(); paintFavs(); }
+      if (pendingTarget) saveTarget(pendingTarget.id, pendingTarget.cents);
       els.auth.close();
       toast(renew ? L('Ton nouveau mot de passe est enregistré.', 'Your new password is saved.')
         : signup ? L(`Bienvenue, ${account.name} ! Ton compte est créé.`, `Welcome, ${account.name}! Your account is ready.`)
@@ -1591,6 +1739,7 @@
   bindControls();
   bindAccount();
   bindFiche();
+  bindWishes();
   // Bouton de langue : il propose l'autre langue, retient le choix et recharge la page.
   {
     const other = EN ? 'fr' : 'en', button = $('#langBtn');
