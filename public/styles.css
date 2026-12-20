@@ -718,17 +718,25 @@ button { cursor: pointer; }
   min-height: 46px;
   animation: ticker var(--dur, 120s) linear infinite;
 }
-.ticker:hover .ticker__track { animation-play-state: paused; }
+.ticker:hover .ticker__track,
+.ticker:focus-within .ticker__track { animation-play-state: paused; }
 @keyframes ticker { to { transform: translate3d(-50%, 0, 0); } }
 .tick {
   display: inline-flex;
   align-items: center;
   gap: 10px;
   padding: 13px 0 13px 22px;
+  border: 0;
+  background: none;
+  font: inherit;
   font-size: .86rem;
   white-space: nowrap;
   color: var(--ink-2);
+  cursor: pointer;
+  transition: color .2s;
 }
+.tick:hover,
+.tick:focus-visible { outline: 0; color: var(--ink); text-decoration: underline; text-decoration-color: var(--t4); text-underline-offset: 4px; }
 .tick b { font: 700 .8rem/1 var(--font-mono); color: var(--heat); }
 .tick i { font: 600 .8rem/1 var(--font-mono); font-style: normal; color: var(--ink); }
 .tick::after { content: "✦"; margin-left: 12px; font-size: .55rem; color: var(--ink-3); }

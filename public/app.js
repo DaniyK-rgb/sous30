@@ -763,8 +763,9 @@
     const picks = state.all.filter(item => item.d >= 75 && item.n >= 1500)
       .sort((a, b) => b.d - a.d || b.n - a.n).slice(0, 26);
     if (picks.length < 6) { els.ticker.parentElement.hidden = true; return; }
-    const html = picks.map(item => `<span class="tick" style="--heat:${heat(item.d).c}"><b>${pct(item.d)}</b>${esc(item.t)}<i>${eur(item.f)}</i></span>`).join('');
-    els.ticker.innerHTML = html + html;   // deux fois, pour une boucle sans raccord
+    // Chaque jeu est un bouton : le bandeau s'arrête au survol, un clic ouvre la fiche du jeu.
+    const row = copy => picks.map(item => `<button type="button" class="tick" data-go="${item.a}" style="--heat:${heat(item.d).c}"${copy ? ' tabindex="-1" aria-hidden="true"' : ''}><b>${pct(item.d)}</b>${esc(item.t)}<i>${eur(item.f)}</i></button>`).join('');
+    els.ticker.innerHTML = row(false) + row(true);   // deux fois, pour une boucle sans raccord
     els.ticker.style.setProperty('--dur', `${picks.length * 4.2}s`);
     els.ticker.parentElement.hidden = false;
   }
@@ -1382,6 +1383,13 @@
     openFiche(appid, link);
   }
 
+  function bindTicker() {
+    els.ticker.addEventListener('click', e => {
+      const go = e.target.closest('[data-go]');
+      if (go) goToGame(+go.dataset.go);
+    });
+  }
+
   function bindGames() {
     const narrow = matchMedia('(max-width: 560px)');
     els.games.addEventListener('beforetoggle', e => {
@@ -1898,6 +1906,7 @@
   bindFiche();
   bindWishes();
   bindGames();
+  bindTicker();
   bindContact();
   // Bouton de langue : il propose l'autre langue, retient le choix et recharge la page.
   {
