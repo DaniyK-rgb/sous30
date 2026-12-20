@@ -82,7 +82,7 @@
   const EMPTY_DEFAULT = { title: els.emptyTitle.textContent, text: els.emptyText.textContent };
 
   const state = {
-    all: [], received: 0, total: 0, done: false, version: 0, updatedAt: 0,
+    all: [], received: 0, total: 0, done: false, version: 0, updatedAt: 0, stats: null, goal: 0,
     q: '', minPrice: 0, maxPrice: MAX_PRICE, minDisc: 0, minRev: 0, plats: new Set(), modes: new Set(), genres: new Set(), sorts: ['pop'],
     onlyFavs: false, onlyNew: false, newCount: 0,
     view: [], page: 1,
@@ -136,6 +136,7 @@
     return item;
   }
 
+  const storeURL = item => `${STORE}${item.u || `app/${item.a}`}/`;
   const art = (item, name) => (!name ? '' : name.startsWith('http') ? name
     : `${CDN}steam/apps/${item.a}/${name}${item.ts ? `?t=${item.ts}` : ''}`);
 
@@ -156,7 +157,7 @@
     if (item.h) sources.push(art(item, item.h));
     else if (/\/[0-9a-f]{40}\/capsule_231x87\.jpg/.test(capsule)) sources.push(capsule.replace('capsule_231x87.jpg', 'capsule_231x87_2x.jpg'));
     if (capsule) sources.push(capsule);
-    if (!sources.length) return '';
+    else sources.push(`${CDN}steam/apps/${item.a}/header.jpg`);      // ancienne adresse Steam : dernier recours
     return `<img class="card__art" src="${esc(sources[0])}" data-next="${esc(sources.slice(1).join('|'))}" alt="" loading="lazy" decoding="async" width="460" height="215">`;
   }
 
@@ -179,7 +180,7 @@
     const low = item.k ? (item.f <= item.k ? L('au plus bas', 'lowest yet') : `min ${eur(item.k)}`) : '';
     return `<article class="card${low ? ' card--low' : ''}${mode ? ` card--${mode}` : ''}${item.d >= 85 ? ' card--blaze' : ''}"`
       + ` style="--heat:${h.c};--ink-on:${h.ink};--k:${(item.d / 100).toFixed(2)};--i:${i}"><div class="card__in">`
-      + `<a class="card__link" href="${STORE}${esc(item.u)}/" target="_blank" rel="noopener" title="${esc(item.t)}" aria-label="${esc(label)}">`
+      + `<a class="card__link" href="${esc(storeURL(item))}" target="_blank" rel="noopener" title="${esc(item.t)}" aria-label="${esc(label)}">`
       + `<span class="card__top"><span class="card__media">${artImg(item)}</span>${ends}<span class="card__pct">−${item.d}<small>%</small></span></span>`
       + `<span class="card__body"><span class="card__title">${esc(item.t)}</span>${review}`
       + `<span class="card__foot"><span class="price"><s>${eur(item.o)}</s><b>${final}</b></span><span class="plats">${plats}</span></span></span></a>`
@@ -193,7 +194,7 @@
     const h = heat(item.d);
     const label = L(`Numéro ${i + 1} : ${item.t}, ${eur(item.f)} au lieu de ${eur(item.o)}, réduction de ${item.d} %. Ouvrir sur Steam.`,
       `Number ${i + 1}: ${item.t}, ${eur(item.f)} instead of ${eur(item.o)}, ${item.d}% off. Open on Steam.`);
-    return `<a class="poster" href="${STORE}${esc(item.u)}/" target="_blank" rel="noopener" title="${esc(item.t)}" aria-label="${esc(label)}"`
+    return `<a class="poster" href="${esc(storeURL(item))}" target="_blank" rel="noopener" title="${esc(item.t)}" aria-label="${esc(label)}"`
       + ` style="--heat:${h.c};--ink-on:${h.ink};--i:${i}"><span class="poster__in">`
       + `<img src="${esc(art(item, item.v))}" alt="" decoding="async">`
       + `<span class="poster__shade"></span><span class="poster__rank">${i + 1}</span><span class="poster__pct">${pct(item.d)}</span>`
@@ -392,6 +393,7 @@
 
   // Changer de page : on affiche les jeux de cette page et on remonte au début de la liste.
   function goToPage(page) {
+    state.moved = true;
     state.page = page;
     renderGrid();
     writeURL();
@@ -420,12 +422,14 @@
 
   function syncUI() {
     const shown = state.view.length, total = state.all.length, filtered = isFiltered();
+    // Catalogue en cours de chargement : le fichier de démarrage donne déjà le vrai nombre d'offres.
+    const all = !state.done && state.stats ? state.stats.count : total, count = filtered ? shown : all;
     if (!total) els.count.textContent = L('Relevé des offres…', 'Fetching deals…');
-    else if (!shown) els.count.textContent = L('Aucune offre', 'No deals');
-    else els.count.innerHTML = `<b>${int(shown)}</b> ${L('offre', 'deal')}${shown > 1 ? 's' : ''}${filtered ? ` ${L('sur', 'of')} ${int(total)}` : ''}`;
+    else if (!shown) els.count.textContent = state.done ? L('Aucune offre', 'No deals') : L('Recherche dans tout le catalogue…', 'Searching the whole catalogue…');
+    else els.count.innerHTML = `<b>${int(count)}</b> ${L('offre', 'deal')}${count > 1 ? 's' : ''}${filtered ? ` ${L('sur', 'of')} ${int(all)}` : ''}`;
     els.reset.hidden = !filtered;
     els.filtersBtn.classList.toggle('is-active', state.minPrice > 0 || state.maxPrice < MAX_PRICE || state.minDisc > 0 || state.minRev > 0 || !popOnly());
-    els.empty.hidden = !(total && !shown);
+    els.empty.hidden = !(total && !shown && state.done);
     if (state.onlyFavs && !shown) {
       els.emptyTitle.textContent = account.favs.size ? L('Aucun favori en promo ici.', 'No favourite on sale here.') : L('Pas encore de favori.', 'No favourites yet.');
       els.emptyText.textContent = account.favs.size
@@ -463,6 +467,7 @@
   function updateStats() {
     const all = state.all;
     if (!all.length) return;
+    if (!state.done && state.stats) return paintStats(state.stats);
     let max = 0, under5 = 0;
     const prices = new Array(all.length), buckets = new Array(BUCKETS.length).fill(0);
     for (let i = 0; i < all.length; i++) {
@@ -473,9 +478,13 @@
       buckets[Math.min(BUCKETS.length - 1, Math.max(0, Math.floor(item.d / 10) - 1))]++;
     }
     prices.sort((a, b) => a - b);
-    setNumber(els.sCount, all.length, int);
+    paintStats({ count: all.length, max, median: prices[prices.length >> 1], under5, buckets });
+  }
+
+  function paintStats({ count, max, median, under5, buckets }) {
+    setNumber(els.sCount, count, int);
     setNumber(els.sMax, max, pct);
-    setNumber(els.sMedian, prices[prices.length >> 1], v => eur(Math.round(v)));
+    setNumber(els.sMedian, median, v => eur(Math.round(v)));
     setNumber(els.sUnder5, under5, int);
 
     const top = Math.max(...buckets, 1);
@@ -668,7 +677,7 @@
   }
 
   function updateLive() {
-    if (!state.done) {
+    if (!state.done && !state.stats) {
       els.live.dataset.state = 'loading';
       els.liveText.textContent = L(`Relevé en cours · ${int(state.all.length)} / ${int(state.total)} offres`,
         `Fetching · ${int(state.all.length)} / ${int(state.total)} deals`);
@@ -724,7 +733,10 @@
   }
 
   function ingest(data) {
+    // deals.json arrive après debut.json : même relevé, on ne garde que la suite ; relevé plus récent, on repart de zéro.
     if (data.reset || (state.version && data.v !== state.version)) { state.all = []; state.received = 0; }
+    else if (data.done && state.stats) data.items = data.items.slice(state.received);
+    const started = els.rail.querySelector('a');      // sélection déjà affichée depuis le fichier de démarrage
     state.version = data.v;
     const first = state.all.length === 0;
     const now = Date.now() / 1000;
@@ -733,7 +745,7 @@
       state.all.push(adopt(item, state.all.length));
     }
     state.received += data.items.length;
-    Object.assign(state, { total: data.total, done: data.done, updatedAt: data.updatedAt });
+    Object.assign(state, { total: data.total, done: data.done, updatedAt: data.updatedAt, stats: data.stats || null });
     if (!state.all.length) return;
 
     updateStats();
@@ -741,6 +753,7 @@
     const fresh = state.done ? markNew() : 0;
     if (first) {
       buildChips();
+      if (!state.done && !state.goal) state.goal = state.page;       // page demandée, peut-être au-delà des premiers jeux
       refresh({ snap: false, keep: true });     // keep : la page demandée dans l'adresse est respectée
     } else if (popOnly() && els.grid.querySelector('.card')) {
       applyFilters();          // les nouvelles offres s'ajoutent à la suite : la page affichée ne bouge pas
@@ -752,6 +765,10 @@
     }
     if (state.done) {
       if (!first) buildChips();
+      if (state.goal > state.page && !state.moved) { state.page = state.goal; renderGrid({ quick: true }); writeURL(); }
+      state.goal = 0;
+    }
+    if ((state.done || state.stats) && !started) {
       renderHot();
       renderTicker();
     }
@@ -770,6 +787,16 @@
     const local = /^(localhost|127\.0\.0\.1|\[::1\])$/.test(location.hostname);
     let failures = 0;
     try {
+      // En ligne : un petit fichier avec les jeux populaires affiche le site tout de suite, deals.json apporte la suite.
+      if (!state.all.length) {
+        try {
+          const head = await fetch('debut.json', { cache: 'no-cache' });
+          if (head.ok) {
+            ingest(await head.json());
+            await new Promise(resolve => requestAnimationFrame(() => setTimeout(resolve)));      // le temps d'afficher
+          }
+        } catch { /* sans lui, le catalogue complet suffit */ }
+      }
       for (;;) {
         let data;
         try {

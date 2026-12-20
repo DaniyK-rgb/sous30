@@ -105,7 +105,7 @@ def compose(sender: str, to: str, games: list[dict], lang: str = "fr") -> EmailM
     shown, more = games[:MAX_GAMES], count - MAX_GAMES
     lines, rows = [], []
     for item in shown:
-        link = f"{STORE}{item['u']}/"
+        link = f"{STORE}{item.get('u') or 'app/' + str(item['a'])}/"
         price = (f"€{item['f'] / 100:.2f} instead of €{item['o'] / 100:.2f} (−{item['d']}%)" if en
                  else f"{euros(item['f'])} au lieu de {euros(item['o'])} (−{item['d']} %)")
         colon = ":" if en else " :"

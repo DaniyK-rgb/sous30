@@ -46,7 +46,7 @@ USER_AGENT = "Sous30/1.0"
 ROOT = Path(__file__).resolve().parent
 PUBLIC = ROOT / "public"
 CACHE_FILE = ROOT / ".cache" / "catalogue.json"
-CACHE_FORMAT = 4
+CACHE_FORMAT = 5
 
 # API publique de la boutique Steam : jusqu'à 1000 articles par requête.
 QUERY_URL = "https://api.steampowered.com/IStoreQueryService/Query/v1/"
@@ -57,6 +57,10 @@ DATA_REQUEST = {
     "include_assets": True, "include_release": True, "include_platforms": True,
     "include_reviews": True, "include_tag_count": 7,
 }
+# Seules étiquettes gardées : celles des genres proposés par le site (liste GENRES de public/app.js).
+GENRE_TAGS = {19, 21, 122, 9, 599, 492, 597, 1662, 1667, 1664, 1625, 1663, 1774, 1695, 1716, 12472, 1643, 4328, 699, 701,
+              1743, 1628, 3799, 1698, 1645, 3942, 1684, 4085, 3964, 3810}
+HEAD_SIZE = 1000        # jeux du fichier de démarrage (debut.json)
 CDN = "https://shared.fastly.steamstatic.com/store_item_assets/"
 
 
@@ -144,27 +148,35 @@ def to_row(item: dict) -> dict | None:
     platforms = item.get("platforms") or {}
     release = item.get("release") or {}
     ends = [int(d["discount_end_date"]) for d in offer.get("active_discounts") or [] if d.get("discount_end_date")]
-    return {
+    header, percent, votes = ref(assets.get("header")), int(reviews.get("percent_positive") or 0) if grade else 0, int(reviews.get("review_count") or 0)
+    path = item.get("store_url_path") or ""
+    row = {
         "a": appid,
         "t": item["name"].strip(),
-        "u": item.get("store_url_path") or f"app/{appid}",                 # page du jeu sur Steam
-        "h": ref(assets.get("header")),                                     # bannière 460×215
-        "v": ref(assets.get("library_capsule_2x") or assets.get("library_capsule")),   # affiche verticale
-        "i": ref(assets.get("small_capsule")),                              # vignette de secours
-        "ts": int(stamp.group(1)) if compact and stamp else 0,
-        "y": int(release.get("steam_release_date") or release.get("original_release_date") or 0),
+        "u": "" if not path or path.startswith(f"app/{appid}") else path,   # page Steam, si ce n'est pas app/<numéro>
+        "h": header,                                                        # bannière 460×215
+        "v": "",                                                            # affiche verticale (voir plus bas)
+        "i": "" if header else ref(assets.get("small_capsule")),            # vignette, à défaut de bannière
+        # date des visuels : inutile quand l'adresse contient déjà une empreinte (40 caractères)
+        "ts": int(stamp.group(1)) if compact and stamp and not re.match(r"[0-9a-f]{40}/", header) else 0,
+        "y": int(release.get("steam_release_date") or release.get("original_release_date") or 0) // 86400,   # jour de sortie
         "p": ("w" if platforms.get("windows") else "") + ("m" if platforms.get("mac") else "")
              + ("l" if platforms.get("steamos_linux") else "")
              + ("d" if platforms.get("steam_deck_compat_category") == 3 else ""),   # d = Steam Deck vérifié
         "m": play_modes(item),                                              # solo, multijoueur, coop
         "c": "" if not grade else "p" if grade >= 6 else "m" if grade == 5 else "n",
         "l": reviews.get("review_score_label") or "" if grade else "",
-        "s": int(reviews.get("percent_positive") or 0) if grade else 0,
-        "n": int(reviews.get("review_count") or 0),
+        "s": percent,
+        "n": votes,
         "d": pct, "o": original, "f": final,                                # réduction, prix en centimes
         "z": min(ends) if ends else 0,                                      # fin de l'offre (horodatage)
-        "g": [int(t) for t in item.get("tagids") or []],                    # tags (genres)
+        "g": [int(t) for t in item.get("tagids") or [] if int(t) in GENRE_TAGS],   # genres
     }
+    # L'affiche verticale ne sert qu'à « Les plus chaudes du moment » : mêmes conditions que renderHot dans app.js.
+    if pct >= 50 and percent >= 85 and votes >= 2000:
+        row["v"] = ref(assets.get("library_capsule_2x") or assets.get("library_capsule"))
+    # Champs vides : on ne les envoie pas.
+    return {key: value for key, value in row.items() if value or key not in ("u", "v", "i", "ts", "l", "z")}
 
 
 def crawl(publish=None) -> tuple[list[dict], int]:
@@ -245,6 +257,28 @@ def export(folder: Path) -> None:
     # Heure du relevé, dans un fichier minuscule : la publication automatique le lit pour savoir si les prix sont récents.
     (folder / "releve.txt").write_text(str(int(time.time())), encoding="ascii")
     log(f"{len(rows)} offres écrites dans {target} en {time.time() - started:.1f} s")
+
+
+def write_head(folder: Path) -> None:
+    """Écrit debut.json : les jeux les plus populaires et les chiffres de l'accueil, pour afficher le site tout de suite.
+
+    À lancer après historique.py, qui complète deals.json. Le site charge ensuite deals.json pour avoir tout le catalogue.
+    """
+    data = json.loads((folder / "deals.json").read_text(encoding="utf-8"))
+    rows = data["items"]
+    prices = sorted(row["f"] for row in rows)
+    buckets = [0] * 9
+    for row in rows:
+        buckets[min(8, max(0, row["d"] // 10 - 1))] += 1
+    head = {key: data[key] for key in ("v", "reset", "total", "updatedAt", "error", "maxPrice")}
+    head |= {
+        "done": False, "loaded": HEAD_SIZE, "items": rows[:HEAD_SIZE],
+        "stats": {"count": len(rows), "max": max(row["d"] for row in rows), "median": prices[len(prices) // 2],
+                  "under5": sum(price < 500 for price in prices), "buckets": buckets},
+    }
+    target = folder / "debut.json"
+    target.write_text(json.dumps(head, ensure_ascii=False, separators=(",", ":")), encoding="utf-8")
+    log(f"{target} : {target.stat().st_size // 1024} Ko avant compression")
 
 
 # --------------------------------------------------------------------------- catalogue en mémoire
@@ -444,6 +478,9 @@ def main() -> None:
     if "--export" in sys.argv:
         position = sys.argv.index("--export")
         export(Path(sys.argv[position + 1]) if len(sys.argv) > position + 1 else PUBLIC)
+        return
+    if "--debut" in sys.argv:
+        write_head(Path(sys.argv[sys.argv.index("--debut") + 1]))
         return
     if not (PUBLIC / "index.html").exists():
         sys.exit("Dossier public/ introuvable à côté de server.py.")

@@ -92,6 +92,9 @@ jobs:
       - name: Mettre à jour l'historique des prix
         run: python3 historique.py public
 
+      - name: Préparer le fichier de démarrage
+        run: python3 server.py --debut public
+
       - uses: actions/configure-pages@v6
 
       - uses: actions/upload-pages-artifact@v5
