@@ -2,6 +2,8 @@
 <html lang="fr">
 <head>
   <meta charset="utf-8">
+  <!-- Sécurité : seuls ces serveurs sont autorisés, tout le reste est bloqué par le navigateur. Nouveau service = ligne à compléter. -->
+  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; img-src 'self' data: https://shared.fastly.steamstatic.com; connect-src 'self'; form-action 'self'; base-uri 'none'">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Confidentialité — Sous 30</title>
   <meta name="description" content="Quelles données le site Sous 30 enregistre, où, et comment les faire supprimer.">
@@ -30,13 +32,13 @@
   <main class="legal shell">
     <p class="kicker">Règles de confidentialité</p>
     <h1>Tes données sur Sous 30</h1>
-    <p class="legal__date">Dernière mise à jour : 14 novembre 2026</p>
+    <p class="legal__date">Dernière mise à jour : 20 décembre 2026</p>
 
     <p>Sous 30 est un site gratuit, fait par Daniel, Nicolas et Samuel, qui liste les promotions Steam à moins de 30 €. Il n'y a ni publicité ni revente de données. Tu peux consulter toutes les offres sans créer de compte.</p>
 
     <h2>Ce que le site enregistre si tu crées un compte</h2>
     <ul>
-      <li><strong>Inscription par e-mail</strong> : ton adresse e-mail et ton mot de passe. Le mot de passe est conservé sous forme chiffrée ; nous ne pouvons pas le lire.</li>
+      <li><strong>Inscription par e-mail</strong> : ton adresse e-mail et ton mot de passe. Le mot de passe est transformé en une empreinte (« haché ») ; nous ne pouvons pas le lire.</li>
       <li><strong>Connexion avec Discord ou Google</strong> : ce service nous transmet ton nom ou pseudo, ton adresse e-mail et ta photo de profil. Nous ne recevons jamais ton mot de passe Discord ou Google.</li>
       <li><strong>Tes favoris</strong> : la liste des jeux que tu as marqués d'un cœur.</li>
       <li><strong>Le réglage « Alertes par e-mail »</strong> : oui ou non. Il est sur « Non » tant que tu ne l'actives pas.</li>
@@ -50,10 +52,10 @@
     <p>Les comptes sont gérés par Supabase, un service spécialisé, sur des serveurs situés dans l'Union européenne. Ton navigateur garde aussi un petit fichier de session pour que tu restes connecté ; il s'efface quand tu te déconnectes. Il retient aussi ta langue et les promos que tu as déjà vues, pour te montrer les nouveautés.</p>
 
     <h2>Les autres services que ta visite contacte</h2>
-    <p>Pour afficher la page, ton navigateur s'adresse à GitHub Pages (hébergement du site), Google Fonts (polices d'écriture), jsDelivr (un fichier de code) et aux serveurs de Steam (images des jeux). Comme pour n'importe quel site, ces services voient ton adresse IP. Sous 30 ne dépose aucun cookie publicitaire et ne fait aucun suivi de ta navigation.</p>
+    <p>Pour afficher la page, ton navigateur s'adresse à GitHub Pages (hébergement du site), Google Fonts (polices d'écriture), Supabase (connexion et comptes) et aux serveurs de Steam (images des jeux). Comme pour n'importe quel site, ces services voient ton adresse IP. Sous 30 ne dépose aucun cookie publicitaire et ne fait aucun suivi de ta navigation.</p>
 
     <h2>Supprimer ton compte ou poser une question</h2>
-    <p>Tu peux demander à tout moment la suppression de ton compte et de tes favoris, ou poser une question, en ouvrant une demande sur <a href="https://github.com/DaniyK-rgb/sous30/issues">la page du projet sur GitHub</a>. Indique seulement l'adresse e-mail ou le pseudo du compte, jamais ton mot de passe.</p>
+    <p>Tu peux demander à tout moment la suppression de ton compte et de tes favoris, ou poser une question, en écrivant à <a href="mailto:contact.sous30@gmail.com">contact.sous30@gmail.com</a>. Écris depuis l'adresse e-mail de ton compte, pour que nous sachions que la demande vient bien de toi. Ne donne jamais ton mot de passe.</p>
 
     <h2>Steam</h2>
     <p>Sous 30 est un projet indépendant, sans lien avec Valve. Les liens des cartes mènent vers la boutique Steam, qui a ses propres règles de confidentialité.</p>

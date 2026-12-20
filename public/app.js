@@ -846,7 +846,7 @@
   const CONFIG = window.SOUS30 || {};
   const ONLINE = Boolean(CONFIG.supabaseUrl && CONFIG.supabaseKey);
   const PROVIDERS = (CONFIG.providers || []).map(name => String(name).toLowerCase());
-  const SUPABASE_JS = 'https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.119.0/dist/umd/supabase.js';
+  const SUPABASE_JS = 'lib/supabase-2.119.0.js';      // rangé avec le site : aucun serveur tiers ne peut le modifier
   const HOME = location.origin + location.pathname;      // adresse où revenir après une connexion
   let cloud = null, cloudReady = null, favTimer = 0;
 
@@ -1301,7 +1301,9 @@
       const fail = message => authSay(message);
       // Il faut un e-mail, sauf pour se connecter à un compte local créé avec un ancien pseudo.
       if (!renew && (signup || ONLINE ? !EMAIL_RULE.test(name) : !name)) return fail(L('Écris ton adresse e-mail, par exemple prenom@exemple.fr.', 'Type your email address, for example name@example.com.'));
-      if (password.length < 6) return fail(L('Le mot de passe doit faire au moins 6 caractères.', 'The password must be at least 6 characters long.'));
+      // 8 caractères pour un nouveau mot de passe ; un ancien, plus court, permet toujours de se connecter.
+      if ((signup || renew) && password.length < 8) return fail(L('Le mot de passe doit faire au moins 8 caractères.', 'The password must be at least 8 characters long.'));
+      if (!password) return fail(L('Écris ton mot de passe.', 'Type your password.'));
       if ((signup || renew) && password !== els.authPass2.value) return fail(L('Les deux mots de passe ne sont pas identiques.', 'The two passwords don’t match.'));
       if (!ONLINE && (!window.crypto || !crypto.subtle)) return fail(L('Ce navigateur ne peut pas protéger un mot de passe sur cette page. Ouvre le site par son adresse en https.', 'This browser can’t protect a password on this page. Open the site through its https address.'));
       els.authSubmit.disabled = true;

@@ -21,11 +21,8 @@ on:
         type: boolean
         default: false
 
-permissions:
-  contents: write             # pour la sauvegarde quotidienne de l'historique des prix
-  pages: write
-  id-token: write
-  actions: write              # pour relancer le minuteur et garder la planification active
+# Aucun droit par défaut : chaque tâche reçoit seulement ceux dont elle a besoin.
+permissions: {}
 
 concurrency:
   group: pages
@@ -36,6 +33,8 @@ jobs:
   # pour un passage automatique (planifié ou minuteur), seulement si les prix en ligne ont au moins 25 minutes.
   verifier:
     runs-on: ubuntu-latest
+    permissions:
+      actions: write          # pour relancer le minuteur
     timeout-minutes: 5
     outputs:
       publier: ${{ steps.age.outputs.publier }}
@@ -73,12 +72,19 @@ jobs:
     needs: verifier
     if: needs.verifier.outputs.publier != 'non'    # en cas de doute, on publie
     runs-on: ubuntu-latest
+    permissions:
+      contents: write         # pour la sauvegarde quotidienne de l'historique des prix
+      pages: write
+      id-token: write
+      actions: write          # pour garder la planification active
     timeout-minutes: 10
     environment:
       name: github-pages
       url: ${{ steps.mise-en-ligne.outputs.page_url }}
     steps:
       - uses: actions/checkout@v7
+        with:
+          persist-credentials: false    # les programmes qui suivent n'ont pas besoin de l'accès au dépôt
 
       # Les promos en ligne juste avant ce passage : elles servent à repérer les jeux qui reviennent en promo.
       - name: Garder les promotions d'avant

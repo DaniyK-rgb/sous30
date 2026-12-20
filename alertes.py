@@ -52,7 +52,8 @@ def read_items(path: str) -> dict[int, dict]:
     """Les offres d'un relevé, rangées par numéro de jeu. Fichier absent ou illisible : aucun jeu."""
     try:
         data = json.loads(Path(path).read_text(encoding="utf-8"))
-        return {int(item["a"]): item for item in data["items"]}
+        # Titre sur une seule ligne : un retour à la ligne est interdit dans le sujet d'un e-mail.
+        return {int(item["a"]): {**item, "t": " ".join(str(item["t"]).split())} for item in data["items"]}
     except (OSError, ValueError, KeyError, TypeError):
         return {}
 
@@ -214,7 +215,7 @@ def main() -> int:
             try:
                 server.send_message(compose(sender, to, games, lang))
                 sent += 1
-            except smtplib.SMTPException as error:      # une adresse refusée n'arrête pas les autres
+            except (smtplib.SMTPException, ValueError) as error:      # une adresse refusée ou illisible n'arrête pas les autres
                 failed += 1
                 log(f"un envoi a échoué ({type(error).__name__})")
     log(f"{sent} e-mails envoyés, {failed} en échec")

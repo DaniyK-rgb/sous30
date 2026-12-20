@@ -2,6 +2,8 @@
 <html lang="fr">
 <head>
   <meta charset="utf-8">
+  <!-- Sécurité : seuls ces serveurs sont autorisés, tout le reste est bloqué par le navigateur. Nouveau service = ligne à compléter. -->
+  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; img-src 'self' data: https://shared.fastly.steamstatic.com; connect-src 'self' https://cyezicjuhpulktyivyme.supabase.co; form-action 'self'; base-uri 'none'">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Sous 30 — toutes les promos Steam à moins de 30 €</title>
   <meta name="description" content="Tous les jeux Steam en promotion à moins de 30 €, relevés en direct sur la boutique française et colorés selon la force de leur réduction.">
@@ -40,7 +42,7 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link rel="preconnect" href="https://shared.fastly.steamstatic.com">
   <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,300..800&family=Climate+Crisis:YEAR@1979..2050&family=JetBrains+Mono:wght@400..800&display=swap">
-  <link rel="stylesheet" href="styles.css?v=1.9">
+  <link rel="stylesheet" href="styles.css?v=1.9.1">
 </head>
 <body>
 
@@ -327,6 +329,6 @@
   <div class="toast" id="toast" role="status" aria-live="polite"></div>
 
   <script src="config.js" defer></script>
-  <script src="app.js?v=1.9" defer></script>
+  <script src="app.js?v=1.9.1" defer></script>
 </body>
 </html>
