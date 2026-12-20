@@ -1018,19 +1018,20 @@
   let pendingFav = 0;                                      // jeu à mettre en favori une fois connecté
   let pendingTarget = null;                                // … et le prix demandé pour lui
 
-  /* Prix cibles : { numéro du jeu : [prix en centimes, titre] }, rangés avec les favoris du compte.
-     Le titre sert à nommer le jeu dans la liste de souhaits quand il n'est plus en promo. */
+  /* Prix cibles : { numéro du jeu : [prix en centimes, titre, heure de la demande] }, rangés avec les favoris du compte.
+     Le titre sert à nommer le jeu dans la liste de souhaits quand il n'est plus en promo ;
+     l'heure permet au robot d'écrire une fois si le jeu est déjà à ce prix (voir alertes.py). */
   const TARGET_MIN = 50, TARGET_MAX = MAX_PRICE * 100 - 1, TARGET_LIMIT = 50;
   function readTargets(raw) {
     const out = new Map();
     if (!raw || typeof raw !== 'object') return out;
     for (const [key, value] of Object.entries(raw).slice(0, TARGET_LIMIT)) {
       if (!Array.isArray(value) || !/^\d{1,9}$/.test(key)) continue;
-      if (Number.isInteger(value[0]) && value[0] >= TARGET_MIN && value[0] <= TARGET_MAX) out.set(+key, { p: value[0], t: String(value[1] || '').slice(0, 40) });
+      if (Number.isInteger(value[0]) && value[0] >= TARGET_MIN && value[0] <= TARGET_MAX) out.set(+key, { p: value[0], t: String(value[1] || '').slice(0, 40), s: Number.isInteger(value[2]) ? value[2] : 0 });
     }
     return out;
   }
-  const packTargets = () => Object.fromEntries([...account.targets].map(([id, { p, t }]) => [id, [p, t]]));
+  const packTargets = () => Object.fromEntries([...account.targets].map(([id, { p, t, s }]) => [id, [p, t, s]]));
 
   const vault = {
     all() {
@@ -1254,7 +1255,7 @@
     }
     const before = { favs: new Set(account.favs), targets: new Map(account.targets), alerts: account.alerts }, owner = account.id;
     account.favs.add(id);
-    account.targets.set(id, { p: cents, t: (item ? item.t : old ? old.t : '').slice(0, 40) });
+    account.targets.set(id, { p: cents, t: (item ? item.t : old ? old.t : '').slice(0, 40), s: Math.floor(Date.now() / 1000) });
     account.alerts = true;             // demander un prix, c'est demander l'e-mail : le formulaire le dit avant le clic
     clearTimeout(favTimer);
     paintAccount();
@@ -1266,7 +1267,7 @@
       return tell(L('Le prix n’a pas pu être enregistré. Réessaie dans un instant.', 'The price couldn’t be saved. Try again in a moment.'), true);
     }
     tell(item && item.f <= cents
-      ? L(`Il est déjà à ${eur(item.f)} ! Tu recevras un e-mail s’il remonte puis revient à ce prix.`, `It’s already ${eur(item.f)}! You’ll get an email if it goes up and comes back to this price.`)
+      ? L(`Il est déjà à ${eur(item.f)} ! Tu recevras un e-mail d’ici 30 minutes environ.`, `It’s already ${eur(item.f)}! You’ll get an email within about 30 minutes.`)
       : L(`C’est noté : tu recevras un e-mail à ${eur(cents)} ou moins.`, `Got it: you’ll get an email at ${eur(cents)} or less.`));
   }
 

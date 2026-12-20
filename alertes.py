@@ -7,6 +7,7 @@ Lancé par la publication automatique, juste après la mise en ligne des nouveau
 Favori sans prix cible : l'e-mail part quand le jeu « revient en promo », c'est-à-dire quand il est
 dans le relevé d'après et pas dans celui d'avant.
 Favori avec un prix cible : l'e-mail part quand le jeu passe à ce prix ou en dessous, et pas avant.
+Si le jeu y est déjà quand la personne demande ce prix, l'e-mail part une fois, au passage qui suit la demande.
 Seuls les comptes qui ont activé « Alertes par e-mail » sur le site reçoivent quelque chose.
 
 Réglages, lus dans l'environnement (des « secrets » du dépôt GitHub, jamais écrits dans le code) :
@@ -62,6 +63,14 @@ def read_items(path: str) -> dict[int, dict]:
         return {}
 
 
+def read_time(path: str) -> float:
+    """L'heure d'un relevé, en secondes (0 si elle manque)."""
+    try:
+        return float(json.loads(Path(path).read_text(encoding="utf-8"))["updatedAt"]) / 1000
+    except (OSError, ValueError, KeyError, TypeError):
+        return 0.0
+
+
 def supabase_url() -> str:
     found = re.search(r"supabaseUrl:\s*'([^']+)'", (ROOT / "public" / "config.js").read_text(encoding="utf-8"))
     return found.group(1).rstrip("/") if found else ""
@@ -84,20 +93,23 @@ def fetch_accounts(base: str, secret: str) -> list[dict]:
     return accounts
 
 
-def read_targets(raw: object) -> dict[int, int]:
-    """Les prix cibles d'un compte. Chacun peut écrire ce qu'il veut dans son compte : tout est vérifié ici."""
-    targets: dict[int, int] = {}
+def read_targets(raw: object) -> dict[int, tuple[int, int]]:
+    """Les prix cibles d'un compte, avec l'heure de chaque demande. Chacun peut écrire ce qu'il veut dans son compte : tout est vérifié ici."""
+    targets: dict[int, tuple[int, int]] = {}
     if not isinstance(raw, dict):
         return targets
     for key, value in list(raw.items())[:TARGET_LIMIT]:
         price = value[0] if isinstance(value, list) and value else None
         if re.fullmatch(r"[0-9]{1,9}", str(key)) and type(price) is int and TARGET_MIN <= price <= TARGET_MAX:
-            targets[int(key)] = price
+            asked = value[2] if len(value) > 2 and type(value[2]) is int else 0
+            targets[int(key)] = (price, asked)
     return targets
 
 
-def wanted(account: dict, before: dict[int, dict], after: dict[int, dict]) -> list[dict]:
-    """Les favoris de ce compte à signaler (vide si les alertes sont coupées). « but » : prix cible atteint."""
+def wanted(account: dict, before: dict[int, dict], after: dict[int, dict],
+           since: float = 0, until: float = 0) -> list[dict]:
+    """Les favoris de ce compte à signaler (vide si les alertes sont coupées). « but » : prix cible atteint.
+    since, until : heures des deux relevés. Une demande faite entre les deux n'a encore jamais été regardée."""
     meta = account.get("user_metadata") or {}
     if meta.get("alerts") is not True or not account.get("email"):
         return []
@@ -109,11 +121,13 @@ def wanted(account: dict, before: dict[int, dict], after: dict[int, dict]) -> li
         item, old = after.get(fav), before.get(fav)
         if not item:
             continue
-        target = targets.get(fav)
-        if target is None:
+        if fav not in targets:
             if old is None:
                 games.append(item)
-        elif item["f"] <= target and (old is None or old["f"] > target):
+            continue
+        target, asked = targets[fav]
+        fresh = 0 < since < asked <= until
+        if item["f"] <= target and (fresh or old is None or old["f"] > target):
             games.append({**item, "but": target})
     return sorted(games, key=lambda item: ("but" not in item, -item["d"]))
 
@@ -203,6 +217,7 @@ def main() -> int:
         return 0
 
     before, after = read_items(args[0]), read_items(args[1])
+    since, until = read_time(args[0]), read_time(args[1])
     if "--test" in sys.argv:        # un e-mail d'exemple, envoyé à l'adresse d'envoi elle-même
         sample = sorted(after.values(), key=lambda item: -item["d"])[:2]
         if not sample:
@@ -220,8 +235,6 @@ def main() -> int:
     back = sum(appid not in before for appid in after)
     lower = sum(appid in before and item["f"] < before[appid]["f"] for appid, item in after.items())
     log(f"depuis le relevé précédent : {back} jeux revenus en promo, {lower} prix en baisse")
-    if not back and not lower:
-        return 0
 
     if accounts_file:
         accounts = json.loads(Path(accounts_file).read_text(encoding="utf-8"))
@@ -231,7 +244,7 @@ def main() -> int:
         log("essai sans liste de comptes : ajoute --comptes fichier.json")
         return 0
     mails = [(account["email"], games, (account.get("user_metadata") or {}).get("lang"))
-             for account in accounts if (games := wanted(account, before, after))]
+             for account in accounts if (games := wanted(account, before, after, since, until))]
     log(f"{len(accounts)} comptes, {len(mails)} à prévenir")
     if len(mails) > MAX_EMAILS:
         log(f"plafond de {MAX_EMAILS} e-mails par passage : les suivants ne sont pas prévenus cette fois")
