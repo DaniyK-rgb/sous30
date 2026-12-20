@@ -1654,6 +1654,7 @@ a.chip { text-decoration: none; }
   letter-spacing: -.025em;
   color: var(--ink);
 }
+.foot .who { margin-bottom: 10px; color: var(--ink); font-size: 1rem; }
 .credit b {
   font-weight: 800;
   background: linear-gradient(90deg, var(--t3), var(--t4), var(--t5));
