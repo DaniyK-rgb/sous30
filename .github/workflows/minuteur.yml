@@ -1,0 +1,33 @@
+# Minuteur : lance un relevé des prix toutes les 30 minutes environ.
+# GitHub saute la plupart des passages planifiés (cron), d'où cette boucle qui se relance elle-même.
+# L'attente est faite par l'environnement « minuteur » du dépôt (Settings → Environments → Wait timer : 30 min) :
+# aucune machine ne tourne pendant ce temps.
+# Pour l'arrêter : onglet Actions → Minuteur des prix → « … » → Disable workflow.
+# S'il s'interrompt, publier.yml le remet en route à son prochain passage.
+name: Minuteur des prix
+
+on:
+  workflow_dispatch:
+
+permissions:
+  actions: write
+
+# Une seule boucle à la fois.
+concurrency:
+  group: minuteur
+  cancel-in-progress: false
+
+jobs:
+  sonner:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    environment: minuteur
+    env:
+      GH_TOKEN: ${{ github.token }}
+      GH_REPO: ${{ github.repository }}
+    steps:
+      - name: Relancer le minuteur
+        run: gh workflow run minuteur.yml --ref main || (sleep 20 && gh workflow run minuteur.yml --ref main)
+      - name: Demander un relevé des prix
+        if: always()
+        run: gh workflow run publier.yml --ref main -f automatique=true

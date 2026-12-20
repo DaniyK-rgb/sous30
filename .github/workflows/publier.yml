@@ -7,8 +7,8 @@ on:
   push:
     branches: [main]
   schedule:
-    # GitHub saute souvent des passages planifiés. On en demande donc un toutes les 10 minutes,
-    # et la tâche « verifier » arrête ceux qui arrivent alors que les prix ont moins de 25 minutes.
+    # Secours : le rythme normal (30 minutes) vient de minuteur.yml, car GitHub saute la plupart de ces passages.
+    # La tâche « verifier » arrête ceux qui arrivent alors que les prix ont moins de 25 minutes.
     - cron: "4,14,24,34,44,54 * * * *"
   workflow_dispatch:          # bouton « Run workflow » de l'onglet Actions
     inputs:
@@ -16,12 +16,16 @@ on:
         description: "Envoyer un e-mail d'alerte d'exemple à l'adresse d'envoi"
         type: boolean
         default: false
+      automatique:
+        description: "Réservé au minuteur : ne rien faire si les prix sont déjà récents"
+        type: boolean
+        default: false
 
 permissions:
   contents: read
   pages: write
   id-token: write
-  actions: write              # pour l'étape « Garder la planification active »
+  actions: write              # pour relancer le minuteur et garder la planification active
 
 concurrency:
   group: pages
@@ -29,7 +33,7 @@ concurrency:
 
 jobs:
   # Décide s'il faut publier : toujours après un envoi de fichiers ou un lancement manuel ;
-  # pour un passage planifié, seulement si les prix en ligne ont au moins 25 minutes.
+  # pour un passage automatique (planifié ou minuteur), seulement si les prix en ligne ont au moins 25 minutes.
   verifier:
     runs-on: ubuntu-latest
     timeout-minutes: 5
@@ -38,6 +42,8 @@ jobs:
     steps:
       - name: Regarder l'âge des prix en ligne
         id: age
+        env:
+          AUTOMATIQUE: ${{ github.event_name == 'schedule' || inputs.automatique == true }}
         run: |
           python3 - <<'EOF' | tee -a "$GITHUB_OUTPUT"
           import os, time, urllib.request
@@ -48,10 +54,20 @@ jobs:
                   minutes = (time.time() - int(reponse.read().decode().strip())) / 60
           except Exception:
               pass
-          planifie = os.environ["GITHUB_EVENT_NAME"] == "schedule"
+          automatique = os.environ["AUTOMATIQUE"] == "true"
           print(f"minutes={minutes:.0f}")
-          print(f"publier={'non' if planifie and minutes < 25 else 'oui'}")
+          print(f"publier={'non' if automatique and minutes < 25 else 'oui'}")
           EOF
+
+      - name: Vérifier que le minuteur tourne
+        continue-on-error: true
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+        run: |
+          actifs=$(gh run list --workflow minuteur.yml --limit 10 --json status -q '[.[] | select(.status != "completed")] | length')
+          echo "minuteurs en cours : $actifs"
+          if [ "$actifs" = "0" ]; then gh workflow run minuteur.yml --ref main; fi
 
   publier:
     needs: verifier
@@ -107,7 +123,7 @@ jobs:
       # GitHub suspend les tâches planifiées d'un dépôt resté 60 jours sans activité.
       # Réactiver la tâche à chaque passage remet ce compteur à zéro.
       - name: Garder la planification active
-        if: github.event_name == 'schedule'
+        if: github.event_name == 'schedule' || inputs.automatique
         continue-on-error: true
         env:
           GH_TOKEN: ${{ github.token }}

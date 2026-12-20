@@ -28,7 +28,7 @@ Puis ouvrir http://localhost:5173. Sous Windows, un double-clic sur `demarrer.ba
 
 ## En ligne
 
-Le fichier `.github/workflows/publier.yml` publie le dossier `public/` sur GitHub Pages et régénère `deals.json`. Il vise un relevé toutes les 30 minutes environ ; GitHub ne garantit pas l'horaire des tâches planifiées, et l'heure du dernier relevé est affichée en haut du site. Il suffit d'activer Pages dans les réglages du dépôt (Settings → Pages → Source : GitHub Actions).
+Le fichier `.github/workflows/publier.yml` publie le dossier `public/` sur GitHub Pages et régénère `deals.json`. Le relevé est lancé toutes les 30 minutes environ par `.github/workflows/minuteur.yml`, qui se relance lui-même (il lui faut un environnement `minuteur` avec un « Wait timer » de 30 minutes, dans Settings → Environments). L'heure du dernier relevé est affichée en haut du site. Il suffit d'activer Pages dans les réglages du dépôt (Settings → Pages → Source : GitHub Actions).
 
 ## Réglages
 
