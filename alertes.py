@@ -37,7 +37,7 @@ from email.utils import formataddr
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent
-SITE = "https://daniyk-rgb.github.io/sous30/"
+SITE = "https://sous30.fr/"
 STORE = "https://store.steampowered.com/"
 MAX_EMAILS = 300          # plafond par passage, bien sous la limite quotidienne de Gmail
 MAX_GAMES = 12            # jeux détaillés dans un même e-mail
