@@ -44,7 +44,7 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link rel="preconnect" href="https://shared.fastly.steamstatic.com">
   <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,300..800&family=Climate+Crisis:YEAR@1979..2050&family=JetBrains+Mono:wght@400..800&display=swap">
-  <link rel="stylesheet" href="styles.css?v=2.2.3">
+  <link rel="stylesheet" href="styles.css?v=2.2.1.1">
 </head>
 <body>
 
@@ -259,8 +259,6 @@
   </main>
 
   <footer class="foot shell">
-    <p class="foot__contact"><button type="button" class="foot__btn" id="contactBtn" data-en="Contact us">Nous contacter</button>
-      <span data-en="A bug, a wrong price, a question or a partnership idea: write to us.">Un bug, un prix faux, une question ou une idée de partenariat : écris-nous.</span></p>
     <p class="credit">Made by <b>Daniel</b>, <b>Nicolas</b> and <b>Samuel</b></p>
     <p class="who" data-en="A non-profit site made by high school students.">Un site à but non lucratif, fait par des lycéens.</p>
     <p data-en="Site and design © 2026 Daniel, Nicolas and Samuel. All rights reserved.">Site et design © 2026 Daniel, Nicolas et Samuel. Tous droits réservés.</p>
@@ -269,6 +267,10 @@
       Prix relevés sur la boutique Steam France, en euros<span id="footTime"></span>. Ils peuvent changer à tout moment&nbsp;:
       le prix affiché sur Steam fait foi.
     </p>
+    <div class="foot__contact">
+      <p class="foot__ask" data-en="A bug, a wrong price, a question or a partnership idea?">Un bug, un prix faux, une question ou une idée de partenariat ?</p>
+      <button type="button" class="foot__btn" id="contactBtn" data-en="Contact us">Nous contacter</button>
+    </div>
     <p data-en-html="Sous 30 is an independent project, not affiliated with Valve. Steam is a trademark of Valve Corporation. <a href=&quot;privacy.html&quot;>Privacy policy</a>">Sous 30 est un projet indépendant, sans lien avec Valve. Steam est une marque de Valve Corporation. <a href="confidentialite.html">Règles de confidentialité</a></p>
   </footer>
 
@@ -381,6 +383,6 @@
   <div class="toast" id="toast" role="status" aria-live="polite"></div>
 
   <script src="config.js" defer></script>
-  <script src="app.js?v=2.2.3" defer></script>
+  <script src="app.js?v=2.2.1.1" defer></script>
 </body>
 </html>
