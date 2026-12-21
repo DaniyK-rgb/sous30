@@ -1374,7 +1374,7 @@ input[type="range"]:focus-visible::-webkit-slider-thumb { outline: 2px solid var
 }
 /* cartes suivantes : elles se révèlent en entrant dans l'écran (animation pilotée par le défilement) */
 @supports (animation-timeline: view()) {
-  @media (prefers-reduced-motion: no-preference) {
+  @media all {
     .card--scroll {
       animation: rise linear both;
       animation-timeline: view();
@@ -2109,7 +2109,7 @@ a.chip { text-decoration: none; }
 
 /* ------------------------------------------------------------------ défilement : l'accroche s'efface en douceur */
 @supports (animation-timeline: scroll()) {
-  @media (prefers-reduced-motion: no-preference) {
+  @media all {
     .melt,
     .thermo {
       animation: recede linear both;
@@ -2260,24 +2260,4 @@ a.chip { text-decoration: none; }
 }
 
 /* ------------------------------------------------------------------ mouvement réduit */
-@media (prefers-reduced-motion: reduce) {
-  html { scroll-behavior: auto; }
-  .blob,
-  .brand__spot,
-  .live__dot::after,
-  .melt span,
-  .embers i,
-  .ticker__track,
-  .poster,
-  .poster__in::before,
-  .card,
-  .card--blaze .card__pct::after,
-  .card__fav.is-pop svg,
-  .ghost::before,
-  .ghost::after,
-  .poster--ghost .poster__in { animation: none !important; }
-  .melt span { font-variation-settings: "YEAR" 2008; }
-  .card__in,
-  .poster__in { transform: none !important; }
-  .ticker { overflow-x: auto; }
-}
+/* animations gardées partout, même si l'ordinateur demande de les réduire (choix de l'équipe, version 2.3.1) */

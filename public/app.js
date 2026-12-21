@@ -103,7 +103,8 @@
   const esc = s => String(s).replace(/[&<>"']/g, ch => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[ch]));
   const fold = s => s.normalize('NFD').replace(/[̀-ͯ]/g, '').toLowerCase();
   const sleep = ms => new Promise(resolve => setTimeout(resolve, ms));
-  const reduceMotion = matchMedia('(prefers-reduced-motion: reduce)');
+  // Animations gardées partout, même si l'ordinateur demande de les réduire (choix de l'équipe, version 2.3.1).
+  const reduceMotion = { matches: false };
   const debounce = (fn, ms) => { let t; return (...args) => { clearTimeout(t); t = setTimeout(fn, ms, ...args); }; };
 
   /* Couleur thermique d'une réduction : bleu à −10 %, blanc-jaune au-delà de −90 %. */
