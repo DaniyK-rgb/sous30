@@ -87,7 +87,7 @@
   const EMPTY_DEFAULT = { title: els.emptyTitle.textContent, text: els.emptyText.textContent };
 
   const state = {
-    all: [], received: 0, total: 0, done: false, version: 0, updatedAt: 0, stats: null,
+    all: [], received: 0, total: 0, done: false, version: 0, updatedAt: 0, stats: null, since: 0,
     q: '', minPrice: 0, maxPrice: MAX_PRICE, minDisc: 0, minRev: 0, minVotes: 0, plats: new Set(), modes: new Set(), genres: new Set(), sorts: ['pop'],
     onlyFavs: false, onlyNew: false, newCount: 0,
     view: [], shown: 0, limit: AUTO,
@@ -155,6 +155,17 @@
     return { text: L(`encore ${Math.floor(hours / 24)} j`, `${Math.floor(hours / 24)} d left`), soon: false };
   }
 
+  // Badge « Prix le plus bas » : le prix a déjà bougé pendant le suivi (k) et il est au plus bas maintenant.
+  const isLowest = item => Boolean(item.k) && item.f <= item.k;
+  const DOWN = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 4v15M6 13l6 6 6-6"/></svg>';
+  function lowBadge(item, cls) {
+    if (!isLowest(item)) return '';
+    const from = state.since ? dayText(state.since, { day: 'numeric', month: 'long' }) : '';
+    const tip = from ? L(`Plus bas prix relevé par Sous 30 depuis le ${from}`, `Lowest price recorded by Sous 30 since ${from}`)
+      : L('Plus bas prix relevé par Sous 30', 'Lowest price recorded by Sous 30');
+    return `<span class="${cls}" title="${esc(tip)}">${DOWN}${L('Prix le plus bas', 'Lowest price')}</span>`;
+  }
+
   /* ------------------------------------------------------------------ gabarits */
   function artImg(item) {
     const sources = [];
@@ -182,11 +193,11 @@
     const fav = account.favs.has(item.a);
     // Un clic ouvre la fiche ; le lien Steam reste là pour le clic molette. Le cœur est un bouton à part, posé par-dessus.
     // Prix le plus bas connu (k) : présent seulement si le prix a déjà bougé depuis le début du suivi.
-    const low = item.k ? (item.f <= item.k ? L('au plus bas', 'lowest yet') : `min ${eur(item.k)}`) : '';
+    const low = item.k && !isLowest(item) ? `min ${eur(item.k)}` : '';   // « au plus bas » : badge sur l'image
     return `<article class="card${low ? ' card--low' : ''}${mode ? ` card--${mode}` : ''}${item.d >= 85 ? ' card--blaze' : ''}"`
       + ` style="--heat:${h.c};--ink-on:${h.ink};--k:${(item.d / 100).toFixed(2)};--i:${i}"><div class="card__in">`
       + `<a class="card__link" href="${esc(storeURL(item))}" target="_blank" rel="noopener" data-open="${item.a}" aria-expanded="false" title="${esc(item.t)}" aria-label="${esc(label)}">`
-      + `<span class="card__top"><span class="card__media">${artImg(item)}</span>${ends}<span class="card__pct">−${item.d}<small>%</small></span></span>`
+      + `<span class="card__top"><span class="card__media">${artImg(item)}</span>${ends}${lowBadge(item, 'card__low')}<span class="card__pct">−${item.d}<small>%</small></span></span>`
       + `<span class="card__body"><span class="card__title">${esc(item.t)}</span>${review}`
       + `<span class="card__foot"><span class="price"><s>${eur(item.o)}</s><b>${final}</b></span><span class="plats">${plats}</span></span></span></a>`
       + `<button type="button" class="card__fav" data-fav="${item.a}" aria-pressed="${fav}" aria-label="${esc(favLabel(item.t, fav))}">${HEART}</button>`
@@ -839,7 +850,7 @@
       state.all.push(adopt(item, state.all.length));
     }
     state.received += data.items.length;
-    Object.assign(state, { total: data.total, done: data.done, updatedAt: data.updatedAt, stats: data.stats || null });
+    Object.assign(state, { total: data.total, done: data.done, updatedAt: data.updatedAt, stats: data.stats || null, since: data.since || state.since });
     if (!state.all.length) return;
 
     updateStats();
@@ -1013,6 +1024,7 @@
     return 'ok';
   }
   const HEART = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78z"/></svg>';
+  const CLOCK = '<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg>';
   const CHART = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 4v16h18"/><path d="M7 8h4v5h4v3h5"/></svg>';
   const SHARE = '<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="18" cy="5" r="3"/><circle cx="6" cy="12" r="3"/><circle cx="18" cy="19" r="3"/><path d="m8.6 13.5 6.8 4M15.4 6.5l-6.8 4"/></svg>';
   const USER_ICON ='<svg viewBox="0 0 24 24"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg>';
@@ -1525,8 +1537,11 @@
     const genres = item.g.map(id => GENRES.get(id)).filter(Boolean);
     const end = item.z ? new Date(item.z * 1000).toLocaleString(LOCALE, { day: 'numeric', month: 'long', hour: '2-digit', minute: '2-digit' }) : '';
     return `<button type="button" class="fiche__close" data-close aria-label="${L('Fermer la fiche', 'Close details')}"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button>`
-      + `<div class="fiche__art">${artImg(item)}</div>`
+      + `<div class="fiche__art"><span class="fiche__glow" aria-hidden="true">${artImg(item)}</span>${artImg(item)}</div>`
       + `<div class="fiche__main"><h3>${esc(item.t)}</h3>`
+      + `<p class="fiche__tags">${lowBadge(item, 'tag tag--low')}`
+      + (left ? `<span class="tag${left.soon ? ' tag--soon' : ''}">${CLOCK}${L('Fin de la promo', 'Sale ends')} : ${left.text}</span>` : '')
+      + (item.c ? `<span class="tag tag--rev rev--${item.c}"><i></i>${item.s}${L(' %', '%')} · ${esc(grade)}</span>` : '') + '</p>'
       + `<p class="fiche__price"><span class="fiche__pct">${pct(item.d)}</span><b>${item.f ? eur(item.f) : L('Gratuit', 'Free')}</b><s>${eur(item.o)}</s><em>${L('tu économises', 'you save')} ${eur(item.e)}</em></p>`
       + `<div class="fiche__acts"><a class="btn" href="${esc(storeURL(item))}" target="_blank" rel="noopener">${L('Voir sur Steam', 'View on Steam')}</a>`
       + `<button type="button" class="fiche__act fiche__fav" data-fav="${item.a}">${HEART}<span></span></button>`
