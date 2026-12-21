@@ -3,7 +3,7 @@
 <head>
   <meta charset="utf-8">
   <!-- Sécurité : seuls ces serveurs sont autorisés, tout le reste est bloqué par le navigateur. Nouveau service = ligne à compléter. -->
-  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; img-src 'self' data: https://shared.fastly.steamstatic.com; connect-src 'self'; form-action 'self'; base-uri 'none'">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; img-src 'self' data: https://shared.fastly.steamstatic.com; connect-src 'self' https://sous30.goatcounter.com; form-action 'self'; base-uri 'none'">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Privacy — Sous 30</title>
   <link rel="icon" type="image/png" sizes="64x64" href="img/logo-64.png">
@@ -59,6 +59,9 @@
     <h2>Other services your visit contacts</h2>
     <p>To display the page, your browser talks to GitHub Pages (site hosting), Google Fonts (typefaces), Supabase (sign-in and accounts) and Steam's servers (game images). As with any website, these services see your IP address. Sous 30 sets no advertising cookies and does not track your browsing.</p>
 
+    <h2>Visitor statistics</h2>
+    <p>To know how many people visit the site, Sous 30 uses <a href="https://www.goatcounter.com" rel="noopener">GoatCounter</a>, a counter without cookies. For each page opened, it receives: the page viewed, the site you came from, your screen size, your browser and your country (worked out from your IP address, which is not kept). It creates no identifier that follows you across sites and is not used for advertising. The figures are only totals (for example “120 visits today”). An ad blocker may block this counter; the site works the same.</p>
+
     <h2>Deleting your account or asking a question</h2>
     <p>You can ask at any time for your account and favourites to be deleted, or ask a question, by writing to <a href="mailto:contact@sous30.fr">contact@sous30.fr</a>. Please write from your account’s email address, so we know the request really comes from you. Never give your password.</p>
 
@@ -72,5 +75,6 @@
     <p>Site and design © 2026 Daniel, Nicolas and Samuel. All rights reserved.</p>
     <p><a href="./?lang=en#contact">Contact us</a></p>
   </footer>
+  <script data-goatcounter="https://sous30.goatcounter.com/count" src="count.js?v=2.4.1" async></script>
 </body>
 </html>

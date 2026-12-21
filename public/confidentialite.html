@@ -3,7 +3,7 @@
 <head>
   <meta charset="utf-8">
   <!-- Sécurité : seuls ces serveurs sont autorisés, tout le reste est bloqué par le navigateur. Nouveau service = ligne à compléter. -->
-  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; img-src 'self' data: https://shared.fastly.steamstatic.com; connect-src 'self'; form-action 'self'; base-uri 'none'">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; img-src 'self' data: https://shared.fastly.steamstatic.com; connect-src 'self' https://sous30.goatcounter.com; form-action 'self'; base-uri 'none'">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Confidentialité — Sous 30</title>
   <link rel="icon" type="image/png" sizes="64x64" href="img/logo-64.png">
@@ -59,6 +59,9 @@
     <h2>Les autres services que ta visite contacte</h2>
     <p>Pour afficher la page, ton navigateur s'adresse à GitHub Pages (hébergement du site), Google Fonts (polices d'écriture), Supabase (connexion et comptes) et aux serveurs de Steam (images des jeux). Comme pour n'importe quel site, ces services voient ton adresse IP. Sous 30 ne dépose aucun cookie publicitaire et ne fait aucun suivi de ta navigation.</p>
 
+    <h2>Mesure d'audience</h2>
+    <p>Pour savoir combien de personnes visitent le site, Sous 30 utilise <a href="https://www.goatcounter.com" rel="noopener">GoatCounter</a>, un compteur sans cookies. À chaque page ouverte, il reçoit : la page vue, le site d'où tu viens, la taille de ton écran, ton navigateur et ton pays (déduit de ton adresse IP, qui n'est pas gardée). Il ne crée aucun identifiant qui te suit d'un site à l'autre et ne sert pas à la publicité. Les chiffres sont seulement des totaux (par exemple « 120 visites aujourd'hui »). Un bloqueur de pubs peut bloquer ce compteur, et le site marche pareil.</p>
+
     <h2>Supprimer ton compte ou poser une question</h2>
     <p>Tu peux demander à tout moment la suppression de ton compte et de tes favoris, ou poser une question, en écrivant à <a href="mailto:contact@sous30.fr">contact@sous30.fr</a>. Écris depuis l'adresse e-mail de ton compte, pour que nous sachions que la demande vient bien de toi. Ne donne jamais ton mot de passe.</p>
 
@@ -72,5 +75,6 @@
     <p>Site et design © 2026 Daniel, Nicolas et Samuel. Tous droits réservés.</p>
     <p><a href="./#contact">Nous contacter</a></p>
   </footer>
+  <script data-goatcounter="https://sous30.goatcounter.com/count" src="count.js?v=2.4.1" async></script>
 </body>
 </html>
