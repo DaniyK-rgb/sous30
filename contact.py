@@ -9,11 +9,12 @@ transmis, les envoie par e-mail, les marque comme transmis, puis efface ceux tra
 
 Destinataires :
     problème technique, prix faux, demande d'aide  -> SUPPORT_EMAIL (sinon l'adresse d'envoi)
-    question, partenariat, autre demande           -> CONTACT_EMAIL (sinon l'adresse d'envoi)
+    partenariat ou affiliation                     -> COMMUNICATION_EMAIL (sinon CONTACT_EMAIL)
+    question, autre demande                        -> CONTACT_EMAIL (sinon l'adresse d'envoi)
 L'adresse du visiteur est mise en « Répondre à » : il suffit de cliquer sur Répondre.
 
 Réglages (secrets et variables du dépôt GitHub) : SUPABASE_SECRET, SMTP_USER, SMTP_PASS,
-et en option CONTACT_EMAIL, SUPPORT_EMAIL. Sans les trois premiers, le programme ne fait rien.
+et en option CONTACT_EMAIL, SUPPORT_EMAIL, COMMUNICATION_EMAIL. Sans les trois premiers, le programme ne fait rien.
 Le journal de la publication est public : ce programme n'y écrit ni adresse ni message.
 """
 from __future__ import annotations
@@ -41,7 +42,7 @@ TOPICS = {
     "prix": ("Prix ou information incorrecte", "support"),
     "aide": ("Demande d'aide", "support"),
     "question": ("Question", "contact"),
-    "partenariat": ("Partenariat ou affiliation", "contact"),
+    "partenariat": ("Partenariat ou affiliation", "communication"),
     "autre": ("Autre demande", "contact"),
 }
 EMAIL = re.compile(r"[^@\s<>\"',;()\[\]\\]{1,64}@[A-Za-z0-9.-]{1,180}\.[A-Za-z]{2,24}")
@@ -101,13 +102,20 @@ def main() -> int:
     secret = os.environ.get("SUPABASE_SECRET", "").strip()
     contact_to = os.environ.get("CONTACT_EMAIL", "").strip() or sender or "contact@exemple.fr"
     support_to = os.environ.get("SUPPORT_EMAIL", "").strip() or contact_to
+    communication_to = os.environ.get("COMMUNICATION_EMAIL", "").strip() or contact_to
+    boxes = {"support": support_to, "communication": communication_to, "contact": contact_to}
+
+    def route(row: dict) -> tuple[str, str]:
+        """Boîte qui reçoit ce message (son nom pour le journal, son adresse)."""
+        box = TOPICS.get(row.get("topic"), TOPICS["autre"])[1]
+        return box, boxes[box]
 
     if dry:
         rows = json.loads(Path(sys.argv[sys.argv.index("--messages") + 1]).read_text(encoding="utf-8"))
         for row in rows:
-            to = support_to if TOPICS.get(row.get("topic"), TOPICS["autre"])[1] == "support" else contact_to
+            box, to = route(row)
             mail = compose(sender or "envoi@exemple.fr", to, row)
-            log(f"essai : « {mail['Subject']} » vers {'support' if to == support_to and to != contact_to else 'contact'}, "
+            log(f"essai : « {mail['Subject']} » vers {box}, "
                 f"répondre à : {'oui' if mail['Reply-To'] else 'non'}")
             print(mail.get_body(("plain",)).get_content())
         return 0
@@ -130,7 +138,7 @@ def main() -> int:
         with smtplib.SMTP_SSL("smtp.gmail.com", 465, context=ssl.create_default_context(), timeout=30) as server:
             server.login(sender, password)
             for row in rows:
-                to = support_to if TOPICS.get(row.get("topic"), TOPICS["autre"])[1] == "support" else contact_to
+                _, to = route(row)
                 try:
                     server.send_message(compose(sender, to, row))
                 except (smtplib.SMTPException, ValueError) as error:

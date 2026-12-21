@@ -151,6 +151,7 @@ jobs:
           SMTP_PASS: ${{ secrets.SMTP_PASS }}
           CONTACT_EMAIL: ${{ vars.CONTACT_EMAIL }}
           SUPPORT_EMAIL: ${{ vars.SUPPORT_EMAIL }}
+          COMMUNICATION_EMAIL: ${{ vars.COMMUNICATION_EMAIL }}
         run: python3 contact.py
 
       # Lancement manuel avec la case « test_email » : un e-mail d'exemple part vers l'adresse d'envoi.

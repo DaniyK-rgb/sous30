@@ -1383,7 +1383,7 @@
       if (!topic) return tell(L('Choisis le sujet de ta demande.', 'Choose what your message is about.'));
       if (message.length < 10) return tell(L('Ton message est un peu court : 10 caractères minimum.', 'Your message is a bit short: 10 characters minimum.'));
       if ($('#cTrap').value || Date.now() - openedAt < 2500) return sent();    // rempli par un robot : rien ne part
-      if (!ONLINE) return tell(L('Le formulaire est indisponible. Écris-nous à contact.sous30@gmail.com.', 'The form is unavailable. Write to us at contact.sous30@gmail.com.'));
+      if (!ONLINE) return tell(L('Le formulaire est indisponible. Écris-nous à contact@sous30.fr.', 'The form is unavailable. Write to us at contact@sous30.fr.'));
       send.disabled = true;
       tell(L('Envoi…', 'Sending…'), true);
       try {
@@ -1395,7 +1395,7 @@
       } catch (error) {
         tell(/trop de messages/.test(error && error.message || '')
           ? L('Trop de messages en peu de temps. Réessaie dans une heure.', 'Too many messages in a short time. Try again in an hour.')
-          : L('L’envoi n’a pas marché. Réessaie dans un instant, ou écris-nous à contact.sous30@gmail.com.', 'Sending failed. Try again in a moment, or write to us at contact.sous30@gmail.com.'));
+          : L('L’envoi n’a pas marché. Réessaie dans un instant, ou écris-nous à contact@sous30.fr.', 'Sending failed. Try again in a moment, or write to us at contact@sous30.fr.'));
       } finally {
         send.disabled = false;
       }
