@@ -776,7 +776,7 @@
       .sort((a, b) => b.d - a.d || b.n - a.n).slice(0, 26);
     if (picks.length < 6) { els.ticker.parentElement.hidden = true; return; }
     // Chaque jeu est un bouton : le bandeau s'arrête au survol, un clic ouvre la fiche du jeu.
-    const row = copy => picks.map(item => `<button type="button" class="tick" data-go="${item.a}" style="--heat:${heat(item.d).c}"${copy ? ' tabindex="-1" aria-hidden="true"' : ''}><b>${pct(item.d)}</b>${esc(item.t)}<i>${eur(item.f)}</i></button>`).join('');
+    const row = copy => picks.map(item => `<button type="button" class="tick" data-go="${item.a}" style="--heat:${heat(item.d).c}"${copy ? ' tabindex="-1" aria-hidden="true"' : ''}><b>${pct(item.d)}</b>${esc(item.t)}<i>${eur(item.f)}</i></button><span class="tick__sep" aria-hidden="true">✦</span>`).join('');   // l'étoile reste hors de la bulle (2.4.3)
     els.ticker.innerHTML = row(false) + row(true);   // deux fois, pour une boucle sans raccord
     els.ticker.style.setProperty('--dur', `${picks.length * 4.2}s`);
     els.ticker.parentElement.hidden = false;

@@ -672,21 +672,31 @@ button { cursor: pointer; }
   display: inline-flex;
   align-items: center;
   gap: 10px;
-  padding: 13px 0 13px 22px;
-  border: 0;
+  margin: 7px 0;
+  padding: 6px 14px;
+  border: 1px solid transparent;
+  border-radius: 99px;
   background: none;
   font: inherit;
   font-size: .86rem;
   white-space: nowrap;
   color: var(--ink-2);
   cursor: pointer;
-  transition: color .2s;
+  transition: color .2s, background .2s, border-color .2s, box-shadow .2s;
 }
+/* survol : une bulle avec un contour orange autour de la promo (choix de Nicolas, version 2.4.3) */
 .tick:hover,
-.tick:focus-visible { outline: 0; color: var(--ink); text-decoration: underline; text-decoration-color: var(--t4); text-underline-offset: 4px; }
+.tick:focus-visible {
+  outline: 0;
+  border-color: var(--t4);
+  background: rgb(255 255 255 / .07);
+  box-shadow: 0 0 18px -8px var(--t4);
+  color: var(--ink);
+}
 .tick b { font: 700 .8rem/1 var(--font-mono); color: var(--heat); }
 .tick i { font: 600 .8rem/1 var(--font-mono); font-style: normal; color: var(--ink); }
-.tick::after { content: "✦"; margin-left: 12px; font-size: .55rem; color: var(--ink-3); }
+/* l'étoile entre deux jeux, hors de la bulle */
+.tick__sep { align-self: center; padding: 0 8px; font-size: .55rem; color: var(--ink-3); }
 
 /* ------------------------------------------------------------------ titres de section */
 .head { display: flex; align-items: end; justify-content: space-between; gap: 18px; }
