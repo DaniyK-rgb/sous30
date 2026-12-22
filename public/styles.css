@@ -51,7 +51,7 @@
   --r-lg: 26px;
   --r-md: 18px;
   --gutter: clamp(16px, 4vw, 56px);
-  --maxw: 1560px;
+  --maxw: clamp(1560px, 88vw, 2240px);   /* grands écrans : moins de vide sur les côtés (2.4.4) */
   --ease-out: cubic-bezier(.16, 1, .3, 1);
   --ease-spring: linear(0, .008 1.1%, .034 2.3%, .134 4.9%, .264 7.3%, .683 14.3%, .797 16.5%, .89 18.6%, .967 20.7%, 1.027 22.8%, 1.073 25%, 1.104 27.3%, 1.123 30.6%, 1.119 34.3%, 1.018 49.5%, .988 58.6%, .985 65.2%, 1 84.5%, 1);
 }
@@ -2273,18 +2273,18 @@ a.chip { text-decoration: none; }
 /* animations gardées partout, même si l'ordinateur demande de les réduire (choix de l'équipe, version 2.3.1) */
 
 /* ------------------------------------------------------------------ filtres en colonne à gauche (version 2.4.2)
-   Ordinateur : tous les filtres dans une colonne qui suit le défilement, les jeux à droite.
-   Tablette et téléphone : la colonne s'efface et les filtres restent au-dessus de la liste, comme avant. */
+   Ordinateur et tablette (2.4.4) : tous les filtres dans une colonne qui suit le défilement, les jeux à droite.
+   Téléphone : la colonne s’efface et les filtres restent en haut de la liste, derrière le bouton « Filtres ». */
 .side { display: contents; }
 .side .toggles { margin: 14px 0 0; }
 @media (max-width: 560px) {
   /* téléphone : mode de jeu, avis et compatibilité se rangent aussi derrière le bouton « Filtres » */
   .side:not(.is-open) .toggles { display: none; }
 }
-@media (min-width: 1000px) {
+@media (min-width: 721px) {
   .deals__layout {
     display: grid;
-    grid-template-columns: clamp(270px, 21vw, 310px) minmax(0, 1fr);
+    grid-template-columns: clamp(230px, 21vw, 310px) minmax(0, 1fr);
     align-items: start;
     gap: clamp(22px, 2vw, 34px);
     margin-top: 22px;
@@ -2324,7 +2324,7 @@ a.chip { text-decoration: none; }
   .side .search kbd { display: none; }   /* place pour « Rechercher un jeu… » */
   .side .seg { display: flex; }
   .side .seg label { flex: 1; }
-  .side .seg span { padding-inline: 4px; }
+  .side .seg span { padding-inline: 2px; font-size: clamp(.68rem, .95vw, .78rem); letter-spacing: -.03em; }
   /* « Trier » : la liste s'ouvre dans la colonne, sous le bouton */
   .side .sort { flex-wrap: wrap; height: auto; min-height: 48px; }
   .side .sort__btn { flex: 1; height: 46px; max-width: none; }
@@ -2348,4 +2348,15 @@ a.chip { text-decoration: none; }
   /* la liste des jeux */
   .deals__main .resultline { margin-top: 0; }
   .fiche { scroll-margin-top: 24px; }
+}
+
+/* nombre de jeux par ligne à côté de la colonne des filtres (version 2.4.4) */
+@media (min-width: 721px) {
+  .deals__main .grid { grid-template-columns: repeat(auto-fill, minmax(min(100%, 200px), 1fr)); gap: 18px; }
+}
+@media (min-width: 1280px) {
+  .deals__main .grid { grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 22px; }   /* 4 jeux par ligne sur ordinateur */
+}
+@media (min-width: 2400px) {
+  .deals__main .grid { grid-template-columns: repeat(5, minmax(0, 1fr)); }   /* très grands écrans */
 }
