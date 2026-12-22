@@ -44,7 +44,7 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link rel="preconnect" href="https://shared.fastly.steamstatic.com">
   <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,300..800&family=Climate+Crisis:YEAR@1979..2050&family=JetBrains+Mono:wght@400..800&display=swap">
-  <link rel="stylesheet" href="styles.css?v=2.4.1">
+  <link rel="stylesheet" href="styles.css?v=2.4.2">
 </head>
 <body>
 
@@ -150,6 +150,9 @@
       </header>
 
       <div id="barAnchor"></div>
+      <div class="deals__layout">
+      <!-- Ordinateur : tous les filtres dans une colonne à gauche qui suit le défilement (version 2.4.2) -->
+      <aside class="side" id="side" aria-label="Filtres" data-en-aria-label="Filters">
       <div class="bar">
         <div class="bar__in">
           <label class="search">
@@ -203,17 +206,6 @@
       </div>
 
       <div class="chips" id="genres" role="group" aria-label="Filtrer par genre" data-en-aria-label="Filter by genre"></div>
-
-      <div class="resultline">
-        <p class="count" id="count" aria-live="polite" data-en="Fetching deals…">Relevé des offres…</p>
-        <div class="progress" id="progress" role="progressbar" aria-label="Chargement du catalogue" data-en-aria-label="Loading the catalogue" aria-valuemin="0" aria-valuemax="100"><i></i></div>
-        <button type="button" class="linkbtn" id="reset" data-en="Reset filters" hidden>Réinitialiser les filtres</button>
-        <button type="button" class="linkbtn" id="shareBtn" title="Copie un lien vers cette liste, avec tes filtres" data-en-title="Copies a link to this list, with your filters" data-en="Share this list">Partager cette liste</button>
-        <button type="button" class="chip chip--sm" id="newChip" aria-pressed="false" data-en-html="New<small id=&quot;newCount&quot;>0</small>" hidden>Nouveautés<small id="newCount">0</small></button>
-        <button type="button" class="chip chip--sm chip--fav" id="favChip" aria-pressed="false" hidden>
-          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78z"/></svg>
-          <span data-en="My favourites">Mes favoris</span><small id="favCount">0</small>
-        </button>
         <div class="toggles">
         <div class="plats-filter" role="group" aria-label="Mode de jeu" data-en-aria-label="Game mode">
           <span data-en="Play">Jouer en</span>
@@ -234,6 +226,20 @@
           <button type="button" class="chip chip--sm" data-plat="d" aria-pressed="false" title="Jeux vérifiés par Valve pour le Steam Deck" data-en-title="Games verified by Valve for the Steam Deck">Steam Deck</button>
         </div>
         </div>
+      </aside>
+
+      <div class="deals__main">
+
+      <div class="resultline">
+        <p class="count" id="count" aria-live="polite" data-en="Fetching deals…">Relevé des offres…</p>
+        <div class="progress" id="progress" role="progressbar" aria-label="Chargement du catalogue" data-en-aria-label="Loading the catalogue" aria-valuemin="0" aria-valuemax="100"><i></i></div>
+        <button type="button" class="linkbtn" id="reset" data-en="Reset filters" hidden>Réinitialiser les filtres</button>
+        <button type="button" class="linkbtn" id="shareBtn" title="Copie un lien vers cette liste, avec tes filtres" data-en-title="Copies a link to this list, with your filters" data-en="Share this list">Partager cette liste</button>
+        <button type="button" class="chip chip--sm" id="newChip" aria-pressed="false" data-en-html="New<small id=&quot;newCount&quot;>0</small>" hidden>Nouveautés<small id="newCount">0</small></button>
+        <button type="button" class="chip chip--sm chip--fav" id="favChip" aria-pressed="false" hidden>
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78z"/></svg>
+          <span data-en="My favourites">Mes favoris</span><small id="favCount">0</small>
+        </button>
       </div>
 
       <div class="grid" id="grid"></div>
@@ -254,6 +260,8 @@
         <h3 data-en="Couldn't fetch the prices.">Impossible de relever les prix.</h3>
         <p id="failText" data-en="Steam isn't responding right now. Deals will be back as soon as the store is reachable.">Steam ne répond pas pour le moment. Les offres reviendront dès que la boutique sera joignable.</p>
         <button type="button" class="btn" id="retry" data-en="Try again">Réessayer</button>
+      </div>
+      </div>
       </div>
     </section>
   </main>
@@ -383,7 +391,7 @@
   <div class="toast" id="toast" role="status" aria-live="polite"></div>
 
   <script src="config.js" defer></script>
-  <script src="app.js?v=2.4.1" defer></script>
-  <script data-goatcounter="https://sous30fr.goatcounter.com/count" src="count.js?v=2.4.1" async></script>
+  <script src="app.js?v=2.4.2" defer></script>
+  <script data-goatcounter="https://sous30fr.goatcounter.com/count" src="count.js?v=2.4.2" async></script>
 </body>
 </html>

@@ -2229,8 +2229,8 @@ a.chip { text-decoration: none; }
   .filters-toggle svg { width: 17px; height: 17px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; }
   .filters-toggle.is-active { border-color: var(--t4); color: var(--t5); }
   .filters-toggle[aria-expanded="true"] { border-color: transparent; background: var(--ember); color: var(--ink-hot); }
-  .bar:not(.is-open) :is(.dial, .seg, .sort) { display: none; }
-  .bar:not(.is-open) .bar__in { grid-template-areas: "search filters"; }   /* sinon les lignes vides gardent leurs espaces */
+  .side:not(.is-open) :is(.dial, .seg, .sort) { display: none; }
+  .side:not(.is-open) .bar__in { grid-template-areas: "search filters"; }   /* sinon les lignes vides gardent leurs espaces */
   .search kbd { display: none; }
 
   /* grille : deux colonnes */
@@ -2261,3 +2261,81 @@ a.chip { text-decoration: none; }
 
 /* ------------------------------------------------------------------ mouvement réduit */
 /* animations gardées partout, même si l'ordinateur demande de les réduire (choix de l'équipe, version 2.3.1) */
+
+/* ------------------------------------------------------------------ filtres en colonne à gauche (version 2.4.2)
+   Ordinateur : tous les filtres dans une colonne qui suit le défilement, les jeux à droite.
+   Tablette et téléphone : la colonne s'efface et les filtres restent au-dessus de la liste, comme avant. */
+.side { display: contents; }
+.side .toggles { margin: 14px 0 0; }
+@media (max-width: 560px) {
+  /* téléphone : mode de jeu, avis et compatibilité se rangent aussi derrière le bouton « Filtres » */
+  .side:not(.is-open) .toggles { display: none; }
+}
+@media (min-width: 1000px) {
+  .deals__layout {
+    display: grid;
+    grid-template-columns: clamp(270px, 21vw, 310px) minmax(0, 1fr);
+    align-items: start;
+    gap: clamp(22px, 2vw, 34px);
+    margin-top: 22px;
+  }
+  .side {
+    position: sticky;
+    top: 12px;
+    z-index: 40;
+    display: grid;
+    gap: 20px;
+    max-height: calc(100dvh - 24px);
+    padding: 16px;
+    overflow-y: auto;
+    overscroll-behavior: contain;
+    scrollbar-width: thin;
+    scrollbar-color: var(--line-2) transparent;
+    border: 1px solid var(--line);
+    border-radius: 22px;
+    background: rgb(14 10 52 / .66);
+    -webkit-backdrop-filter: blur(22px) saturate(1.6);
+    backdrop-filter: blur(22px) saturate(1.6);
+    box-shadow: inset 0 1px 0 rgb(255 255 255 / .08), 0 18px 40px -30px #000;
+  }
+  .side .bar { position: static; margin-top: 0; container-type: normal; }
+  .side .bar__in {
+    grid-template-columns: minmax(0, 1fr);
+    grid-template-areas: none;
+    gap: 18px;
+    padding: 0;
+    border: 0;
+    background: none;
+    box-shadow: none;
+    -webkit-backdrop-filter: none;
+    backdrop-filter: none;
+  }
+  .side :is(.search, .dial, .seg, .sort) { grid-area: auto; }
+  .side .search kbd { display: none; }   /* place pour « Rechercher un jeu… » */
+  .side .seg { display: flex; }
+  .side .seg label { flex: 1; }
+  .side .seg span { padding-inline: 4px; }
+  /* « Trier » : la liste s'ouvre dans la colonne, sous le bouton */
+  .side .sort { flex-wrap: wrap; height: auto; min-height: 48px; }
+  .side .sort__btn { flex: 1; height: 46px; max-width: none; }
+  .side .sort__menu { position: static; flex-basis: 100%; width: auto; max-height: none; margin: 0 8px 8px -6px; box-shadow: none; }
+  /* genres : sur plusieurs lignes, avec un petit titre */
+  .side .chips { margin-top: 0; padding-top: 18px; border-top: 1px solid var(--line); }
+  .side .chips::before {
+    content: "Genres";
+    flex-basis: 100%;
+    margin-bottom: 2px;
+    font: 500 .66rem/1 var(--font-mono);
+    letter-spacing: .1em;
+    text-transform: uppercase;
+    color: var(--ink-3);
+  }
+  .side .chip { padding: 7px 11px; font-size: .82rem; }
+  /* mode de jeu, avis, compatibilité : un groupe par bloc */
+  .side .toggles { flex-direction: column; gap: 16px; margin: 0; padding-top: 18px; border-top: 1px solid var(--line); }
+  .side .plats-filter { flex-wrap: wrap; }
+  .side .plats-filter > span { flex-basis: 100%; }
+  /* la liste des jeux */
+  .deals__main .resultline { margin-top: 0; }
+  .fiche { scroll-margin-top: 24px; }
+}

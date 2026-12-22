@@ -496,7 +496,7 @@
     else if (!shown) els.count.textContent = state.done ? L('Aucune offre', 'No deals') : L('Recherche dans tout le catalogue…', 'Searching the whole catalogue…');
     else els.count.innerHTML = `<b>${int(count)}</b> ${L('offre', 'deal')}${count > 1 ? 's' : ''}${filtered ? ` ${L('sur', 'of')} ${int(all)}` : ''}`;
     els.reset.hidden = !filtered;
-    els.filtersBtn.classList.toggle('is-active', state.minPrice > 0 || state.maxPrice < MAX_PRICE || state.minDisc > 0 || state.minRev > 0 || !popOnly());
+    els.filtersBtn.classList.toggle('is-active', state.minPrice > 0 || state.maxPrice < MAX_PRICE || state.minDisc > 0 || state.minRev > 0 || state.minVotes > 0 || state.plats.size > 0 || state.modes.size > 0 || !popOnly());
     els.empty.hidden = !(total && !shown && state.done);
     if (state.onlyFavs && !shown) {
       els.emptyTitle.textContent = account.favs.size ? L('Aucun favori en promo ici.', 'No favourite on sale here.') : L('Pas encore de favori.', 'No favourites yet.');
@@ -703,9 +703,9 @@
       els.deals.scrollIntoView({ behavior: reduceMotion.matches ? 'auto' : 'smooth', block: 'start' });
     });
 
-    // Téléphone : les réglages (budget, réduction, avis, tri) se rangent derrière le bouton « Filtres ».
+    // Téléphone : les réglages (budget, réduction, avis, tri, mode de jeu, compatibilité) se rangent derrière le bouton « Filtres ».
     els.filtersBtn.addEventListener('click', () => {
-      const open = $('.bar').classList.toggle('is-open');
+      const open = $('#side').classList.toggle('is-open');
       els.filtersBtn.setAttribute('aria-expanded', open);
     });
     els.reset.addEventListener('click', resetFilters);
