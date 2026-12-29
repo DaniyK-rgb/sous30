@@ -3,7 +3,7 @@
 <head>
   <meta charset="utf-8">
   <!-- Sécurité : seuls ces serveurs sont autorisés, tout le reste est bloqué par le navigateur. Nouveau service = ligne à compléter. -->
-  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; img-src 'self' data: https://shared.fastly.steamstatic.com; connect-src 'self' https://sous30fr.goatcounter.com; form-action 'self'; base-uri 'none'">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' https://www.googletagmanager.com; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; img-src 'self' data: https://shared.fastly.steamstatic.com https://*.google-analytics.com https://*.googletagmanager.com; connect-src 'self' https://sous30fr.goatcounter.com https://*.google-analytics.com https://*.analytics.google.com https://*.googletagmanager.com; form-action 'self'; base-uri 'none'">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Privacy — Sous 30</title>
   <link rel="icon" type="image/png" sizes="64x64" href="img/logo-64.png">
@@ -33,7 +33,7 @@
   <main class="legal shell">
     <p class="kicker">Privacy policy</p>
     <h1>Your data on Sous 30</h1>
-    <p class="legal__date">Last updated: 20 December 2026</p>
+    <p class="legal__date">Last updated: 29 December 2026</p>
 
     <p>Sous 30 is a free site, made by Daniel, Nicolas and Samuel, that lists Steam deals under €30. There is no advertising and no selling of data. You can browse every deal without creating an account.</p>
 
@@ -57,10 +57,13 @@
     <p>Accounts are handled by Supabase, a specialised service, on servers located in the European Union. Your browser also keeps a small session file so that you stay signed in; it is removed when you sign out. It also remembers your language and which deals you have already seen, to show you what is new.</p>
 
     <h2>Other services your visit contacts</h2>
-    <p>To display the page, your browser talks to GitHub Pages (site hosting), Google Fonts (typefaces), Supabase (sign-in and accounts) and Steam's servers (game images). As with any website, these services see your IP address. Sous 30 sets no advertising cookies and does not track your browsing.</p>
+    <p>To display the page, your browser talks to GitHub Pages (site hosting), Google Fonts (typefaces), Supabase (sign-in and accounts) and Steam's servers (game images). As with any website, these services see your IP address. Sous 30 sets no advertising cookies. Google Analytics is only loaded if you accept it (see below).</p>
 
     <h2>Visitor statistics</h2>
     <p>To know how many people visit the site, Sous 30 uses <a href="https://www.goatcounter.com" rel="noopener">GoatCounter</a>, a counter without cookies. For each page opened, it receives: the page viewed, the site you came from, your screen size, your browser and your country (worked out from your IP address, which is not kept). It creates no identifier that follows you across sites and is not used for advertising. The figures are only totals (for example “120 visits today”). An ad blocker may block this counter; the site works the same.</p>
+
+    <h2>Google Analytics and cookies (only if you accept)</h2>
+    <p>To present the site to partners, Sous 30 may also measure its traffic with Google Analytics. On your first visit, a banner asks for your consent. <b>If you decline or do not answer, nothing from Google Analytics is loaded.</b> If you accept, Google Analytics sets cookies (<code>_ga</code> and <code>_ga_…</code>, kept for up to 13 months) and receives the pages viewed, visit length, the site you came from, your device, your browser and your approximate city or country. Sharing with Google advertising and “Google signals” are turned off. Google may process this data outside the European Union, under the EU–US data agreement. Your choice is kept for 6 months. You can change it at any time with the “Manage cookies” link at the bottom of every page: if you withdraw consent, the Google Analytics cookies are deleted.</p>
 
     <h2>Deleting your account or asking a question</h2>
     <p>You can ask at any time for your account and favourites to be deleted, or ask a question, by writing to <a href="mailto:contact@sous30.fr">contact@sous30.fr</a>. Please write from your account’s email address, so we know the request really comes from you. Never give your password.</p>
@@ -75,6 +78,8 @@
     <p>Site and design © 2026 Daniel, Nicolas and Samuel. All rights reserved.</p>
     <p><a href="./?lang=en#contact">Contact us</a></p>
   </footer>
-  <script data-goatcounter="https://sous30fr.goatcounter.com/count" src="count.js?v=2.4.1" async></script>
+  <script src="config.js?v=2.4.5" defer></script>
+  <script src="consent.js?v=2.4.5" defer></script>
+  <script data-goatcounter="https://sous30fr.goatcounter.com/count" src="count.js?v=2.4.5" async></script>
 </body>
 </html>

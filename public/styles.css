@@ -2360,3 +2360,26 @@ a.chip { text-decoration: none; }
 @media (min-width: 2400px) {
   .deals__main .grid { grid-template-columns: repeat(5, minmax(0, 1fr)); }   /* très grands écrans */
 }
+
+/* ---------- Bandeau cookies (2.4.5) ---------- */
+.cookies {
+  position: fixed; z-index: 90; left: 50%; bottom: 16px; transform: translateX(-50%);
+  width: min(720px, calc(100vw - 24px));
+  display: flex; gap: 14px 18px; align-items: center; flex-wrap: wrap;
+  padding: 14px 18px; border: 1px solid var(--line-2); border-radius: 16px;
+  background: rgb(20 14 40 / .94); backdrop-filter: blur(14px);
+  box-shadow: 0 18px 50px -12px rgb(0 0 0 / .6); color: var(--ink-2); font-size: .9rem; line-height: 1.45;
+}
+.cookies[hidden] { display: none; }
+.cookies__text { flex: 1 1 320px; margin: 0; }
+.cookies__text b { color: var(--ink); }
+.cookies__text a { color: var(--t4); }
+.cookies__btns { display: flex; gap: 10px; flex: 0 0 auto; margin-left: auto; }
+.cookies__btn {
+  font: inherit; font-weight: 700; color: var(--ink); cursor: pointer;
+  min-width: 110px; padding: 9px 16px; border-radius: 99px;
+  border: 1px solid var(--line-2); background: rgb(255 255 255 / .07);
+}
+.cookies__btn:hover, .cookies__btn:focus-visible { border-color: var(--t4); background: rgb(255 255 255 / .12); }
+.cookies__link { font: inherit; color: inherit; text-decoration: underline; background: none; border: 0; padding: 0; cursor: pointer; }
+@media (max-width: 560px) { .cookies__btns { width: 100%; } .cookies__btn { flex: 1; } }
