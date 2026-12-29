@@ -2515,3 +2515,164 @@ section[id], #top { scroll-margin-top: 84px; }
 
 /* Bas de page : simple fond secondaire (le reste viendra en priorité 3) */
 .foot { border-top: 1px solid var(--line); }
+
+/* ==========================================================================
+   REFONTE 2.4.8 — priorité 2 du cahier de Samuel
+   (cartes de jeux, prix, filtres, recherche, boutons)
+   ========================================================================== */
+
+/* ---------- Cartes : même taille, fond uni, ombre douce, pas de lueur ---------- */
+.grid { gap: 18px; }
+.card { border-radius: 14px; perspective: none; }
+.card__in {
+  border: 1px solid var(--line);
+  background: var(--card);
+  box-shadow: 0 1px 2px rgb(0 0 0 / .3), 0 10px 24px -16px rgb(0 0 0 / .7);
+  transform: none;
+  transition: translate .25s var(--ease-out), border-color .25s, box-shadow .25s;
+}
+.card:hover .card__in,
+.card:has(.card__link:focus-visible) .card__in {
+  translate: 0 -3px;
+  border-color: rgb(134 85 232 / .7);
+  box-shadow: 0 2px 4px rgb(0 0 0 / .3), 0 18px 34px -18px rgb(0 0 0 / .85);
+}
+.card__in::before, .card__sheen, .card--blaze .card__pct::after { display: none; }
+.card:has(.card__link:focus-visible), .card.is-open { outline-color: var(--violet); }
+.card__media { border-radius: 13px 13px 0 0; background: var(--night); }
+.card__media::after { background: linear-gradient(180deg, transparent 60%, rgb(33 31 43 / .55)); }
+.card:hover .card__art.is-loaded { scale: 1.03; }
+
+/* Réduction : pastille orange, toujours la même couleur */
+.card__pct {
+  bottom: -13px;
+  padding: 6px 9px 5px;
+  border-radius: 9px;
+  background: var(--orange);
+  color: #1c0b02;
+  font: 800 1rem/1 var(--font-ui);
+  letter-spacing: -.02em;
+  box-shadow: 0 4px 12px -4px rgb(0 0 0 / .6);
+  transform: none;
+}
+.card__title { font-weight: 650; font-size: 1rem; transform: none; }
+.card__body { gap: 8px; padding: 24px 14px 14px; }
+
+/* Prix : le prix actuel en premier, l'ancien prix barré à côté */
+.card__foot { align-items: center; border-top: 1px solid var(--line); padding-top: 12px; }
+.card .price { display: grid; gap: 3px; }   /* ancien prix barré au-dessus, prix actuel en gros dessous */
+.card .price b { font: 800 1.45rem/1 var(--font-ui); letter-spacing: -.035em; color: var(--ink); }
+.card .price s { font: 500 .84rem/1 var(--font-ui); text-decoration-color: var(--ink-3); color: var(--ink-3); }
+.card .plats { display: none; }   /* les plateformes restent dans les filtres et dans la fiche du jeu */
+
+/* Bouton boutique */
+.card__store {
+  position: absolute;
+  right: 14px;
+  bottom: 13px;
+  z-index: 4;
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  height: 32px;
+  padding: 0 11px;
+  border: 1px solid var(--line-2);
+  border-radius: 9px;
+  background: var(--night);
+  font: 600 .8rem/1 var(--font-ui);
+  color: var(--ink);
+  text-decoration: none;
+  transition: border-color .2s, background-color .2s;
+}
+.card__store svg { width: 13px; height: 13px; fill: none; stroke: currentColor; stroke-width: 2.4; stroke-linecap: round; stroke-linejoin: round; }
+.card__store:hover { border-color: var(--violet); background: rgb(134 85 232 / .18); }
+.card__store:focus-visible { outline: 2px solid var(--violet); outline-offset: 2px; }
+
+/* Petits boutons posés sur l'image */
+.card__fav, .card__share, .card__hist { transform: none; }
+.card__fav[aria-pressed="true"] { background: var(--violet); box-shadow: 0 4px 14px -4px rgb(134 85 232 / .8); }
+.card__hist { border-color: var(--line); background: var(--night); }
+.card__hist:hover { border-color: var(--violet); background: rgb(134 85 232 / .16); color: var(--ink); }
+.card__ends { background: rgb(17 17 22 / .78); }
+.card__ends.is-soon { background: var(--orange); color: #1c0b02; }
+.fiche { border-color: var(--line); }
+
+/* Liste « Les plus chaudes » : même sobriété */
+.poster__in { box-shadow: 0 12px 28px -18px rgb(0 0 0 / .9); }
+.poster:focus-visible .poster__in { box-shadow: 0 0 0 2px var(--violet); }
+.poster__pct { background: var(--orange); color: #1c0b02; box-shadow: none; }
+.poster__holo, .poster::before, .poster__in::before { display: none; }
+
+/* Chargement : cartes fantômes aux mêmes couleurs */
+.ghost { border-color: var(--line); background: var(--card); border-radius: 14px; }
+
+/* ---------- Filtres : fond uni, choix en violet ---------- */
+.bar__in { background: var(--night); -webkit-backdrop-filter: none; backdrop-filter: none; box-shadow: none; }
+@container scroll-state(stuck: top) {
+  .bar__in { background: var(--night); box-shadow: 0 16px 30px -20px rgb(0 0 0 / .9); }
+}
+.search { background: var(--card); }
+.search:focus-within { border-color: var(--violet); background: var(--card); box-shadow: 0 0 0 4px rgb(134 85 232 / .22); }
+
+.chip { background: var(--card); }
+.chip:hover { border-color: var(--line-2); background: #2a2836; transform: none; }
+.chip[aria-pressed="true"] { background: var(--violet); color: #fff; box-shadow: none; }
+.chip[aria-pressed="true"] small { color: rgb(255 255 255 / .75); }
+
+.seg { background: var(--card); }
+.seg label:has(:checked) span { background: var(--violet); color: #fff; }
+.seg label:has(:focus-visible) span { outline-color: var(--violet); }
+@supports (anchor-name: --a) {
+  .seg label:has(:checked) span { background: none; color: #fff; }
+  .seg::after { background: var(--violet); box-shadow: none; }
+}
+
+/* Budget en violet ; le curseur de réduction garde son échelle orange */
+input[type="range"] { --track: linear-gradient(90deg, var(--violet) 0 var(--stop), rgb(255 255 255 / .13) var(--stop)); }
+.range2::before { background: linear-gradient(90deg, rgb(255 255 255 / .13) var(--from), var(--violet) var(--from), var(--violet) var(--to), rgb(255 255 255 / .13) var(--to)); }
+input[type="range"]::-webkit-slider-thumb { box-shadow: 0 0 0 4px rgb(134 85 232 / .3); }
+input[type="range"]::-moz-range-thumb { box-shadow: 0 0 0 4px rgb(134 85 232 / .3); }
+.dial--heat input[type="range"]::-webkit-slider-thumb { box-shadow: 0 0 0 4px rgb(255 135 56 / .3); }
+.dial--heat input[type="range"]::-moz-range-thumb { box-shadow: 0 0 0 4px rgb(255 135 56 / .3); }
+input[type="range"]:focus-visible::-webkit-slider-thumb { outline-color: var(--violet); }
+
+.sort { background: var(--card); }
+.sort__opt[aria-pressed="true"] i { background: var(--violet); }
+.sort__opt[aria-pressed="true"] i::after { border-color: #fff; }
+
+/* ---------- Trois niveaux de boutons ---------- */
+/* 1. Principal : orange plein */
+.btn { background: var(--orange); color: #1c0b02; box-shadow: none; border-radius: 12px; }
+.btn:hover { background: #ff9a55; transform: none; box-shadow: none; }
+.btn:active { transform: scale(.98); }
+/* 2. Secondaire : contour, violet au survol */
+.btn.btn--soft { border: 1px solid var(--line-2); background: var(--card); color: var(--ink); }
+.btn.btn--soft:hover { border-color: var(--violet); background: rgb(134 85 232 / .14); }
+.round { border-color: var(--line-2); background: var(--card); }
+.round:hover { border-color: var(--violet); background: rgb(134 85 232 / .14); transform: none; }
+/* 3. Tertiaire : simple lien violet */
+.linkbtn { color: #b69af2; text-decoration-color: rgb(134 85 232 / .6); }
+.linkbtn:hover { color: #d2c2fa; }
+
+/* Pastille historique alignée sur la ligne des avis */
+.card__hist { bottom: 69px; }
+
+/* Téléphone : cartes en deux colonnes, bouton boutique réduit à sa flèche */
+@media (max-width: 560px) {
+  .card__body { gap: 6px; padding: 20px 10px 10px; }
+  .card__title { font-size: .86rem; }
+  .card__foot { padding-top: 8px; }
+  .card .price b { font-size: 1.12rem; }
+  .card .price s { font-size: .68rem; }
+  .card__store { right: 10px; bottom: 10px; width: 32px; padding: 0; justify-content: center; font-size: 0; gap: 0; }
+  .card__store svg { width: 15px; height: 15px; }
+  .card__hist { right: 8px; bottom: 56px; }
+}
+
+/* La barre du haut reste visible depuis la 2.4.7 : les éléments collants se placent dessous */
+.bar { top: 80px; }
+.fiche { scroll-margin-top: 170px; }
+@media (min-width: 721px) {
+  .side { top: 84px; max-height: calc(100dvh - 96px); }
+  .fiche { scroll-margin-top: 92px; }
+}

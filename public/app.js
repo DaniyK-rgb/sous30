@@ -203,6 +203,8 @@
       + `<button type="button" class="card__fav" data-fav="${item.a}" aria-pressed="${fav}" aria-label="${esc(favLabel(item.t, fav))}">${HEART}</button>`
       + `<button type="button" class="card__share" data-share="${item.a}" title="${L('Partager', 'Share')}" aria-label="${L('Partager', 'Share')} ${esc(item.t)}">${SHARE}</button>`
       + `<button type="button" class="card__hist${item.k && item.f <= item.k ? ' is-best' : ''}" data-hist="${item.a}" title="${L('Historique des prix', 'Price history')}" aria-label="${L('Historique des prix de', 'Price history of')} ${esc(item.t)}">${CHART}${low ? `<span>${low}</span>` : ''}</button>`
+      // Bouton boutique visible (2.4.8, cahier de Samuel) : il mène directement à la page Steam du jeu.
+      + `<a class="card__store" href="${esc(storeURL(item))}" target="_blank" rel="noopener" aria-label="${L('Voir', 'See')} ${esc(item.t)} ${L('sur Steam (nouvel onglet)', 'on Steam (new tab)')}">Steam<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 17 17 7M9 7h8v8"/></svg></a>`
       + '<span class="card__sheen"></span></div></article>';
   }
 
