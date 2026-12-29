@@ -46,7 +46,7 @@ USER_AGENT = "Sous30/1.0"
 ROOT = Path(__file__).resolve().parent
 PUBLIC = ROOT / "public"
 CACHE_FILE = ROOT / ".cache" / "catalogue.json"
-CACHE_FORMAT = 5
+CACHE_FORMAT = 6
 
 # API publique de la boutique Steam : jusqu'à 1000 articles par requête.
 QUERY_URL = "https://api.steampowered.com/IStoreQueryService/Query/v1/"
@@ -56,6 +56,7 @@ SORT_POPULAR = 12       # meilleures ventes parmi les jeux en promotion : sert a
 DATA_REQUEST = {
     "include_assets": True, "include_release": True, "include_platforms": True,
     "include_reviews": True, "include_tag_count": 7,
+    "include_all_purchase_options": True,   # toutes les façons d'acheter le jeu (voir buying_option)
 }
 # Seules étiquettes gardées : celles des genres proposés par le site (liste GENRES de public/app.js).
 GENRE_TAGS = {19, 21, 122, 9, 599, 492, 597, 1662, 1667, 1664, 1625, 1663, 1774, 1695, 1716, 12472, 1643, 4328, 699, 701,
@@ -116,9 +117,27 @@ def play_modes(item: dict) -> str:
     return ("s" if 2 in ids else "") + ("m" if ids - {2} else "") + ("c" if ids & {9, 38, 39, 48} else "")
 
 
+def buying_option(item: dict) -> dict:
+    """L'offre à afficher : celle du jeu vendu seul (version 2.4.6).
+
+    Steam désigne parfois comme « meilleure offre » un pack de plusieurs jeux vendu en bloc
+    (ex. Divinity: Original Sin 2 dans « The Source Saga ») : le prix du pack n'est pas celui du jeu.
+    Dans ce cas on prend la première édition du jeu vendue seule, comme sur sa page Steam.
+    Si le jeu ne se vend qu'en pack, on garde le pack : c'est la seule façon de l'acheter.
+    """
+    best = item.get("best_purchase_option") or {}
+    if not best.get("bundleid"):
+        return best
+    for option in item.get("purchase_options") or []:
+        if (option.get("packageid") and not option.get("bundleid") and option.get("package_group") == "default"
+                and int(option.get("included_game_count") or 0) >= 1):
+            return option
+    return best
+
+
 def to_row(item: dict) -> dict | None:
     """Fiche Steam → fiche compacte pour le site (None si l'offre ne nous concerne pas)."""
-    offer = item.get("best_purchase_option") or {}
+    offer = buying_option(item)
     appid = int(item.get("appid") or 0)
     pct = int(offer.get("discount_pct") or 0)
     final = int(offer.get("final_price_in_cents") or 0)
