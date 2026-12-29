@@ -107,9 +107,8 @@
   const reduceMotion = { matches: false };
   const debounce = (fn, ms) => { let t; return (...args) => { clearTimeout(t); t = setTimeout(fn, ms, ...args); }; };
 
-  /* Couleur thermique d'une réduction : bleu à −10 %, blanc-jaune au-delà de −90 %. */
-  const STOPS = [[0, 75, 87, 255], [.17, 139, 61, 255], [.34, 212, 47, 166], [.52, 255, 74, 79],
-    [.7, 255, 138, 28], [.86, 255, 210, 46], [1, 255, 243, 191]];
+  /* Couleur d'une réduction (2.4.7, palette de Samuel) : orange sourd à −10 %, orange vif (#ff8738) vers −70 %, orange clair à −90 %. */
+  const STOPS = [[0, 122, 86, 66], [.45, 196, 104, 52], [.75, 255, 135, 56], [1, 255, 170, 102]];
   const heatCache = new Map();
   function heat(discount) {
     const d = Math.round(Math.max(0, Math.min(100, discount)));
@@ -1631,6 +1630,16 @@
   function bindAccount() {
     els.accountBtn.addEventListener('click', () => { if (account.id) els.menu.togglePopover(); else openAuth(); });
     els.menuFavs.addEventListener('click', () => { els.menu.hidePopover(); showFavs(true); });
+    // Barre du haut et recherche de l'accueil (2.4.7) : elles réutilisent les favoris et la recherche du catalogue.
+    $('#navFavs').addEventListener('click', () => { if (account.id) showFavs(true); else openAuth(L('Connecte-toi pour retrouver tes favoris.', 'Sign in to see your favourites.')); });
+    const finderQ = $('#finderQ');
+    $('#finder').addEventListener('submit', e => {
+      e.preventDefault();
+      const q = finderQ.value.trim();
+      els.q.value = q; state.q = q;
+      refresh({ quick: true });
+      $('#offres').scrollIntoView({ behavior: 'smooth', block: 'start' });
+    });
     els.menuLogout.addEventListener('click', () => {
       const name = account.name;
       els.menu.hidePopover();

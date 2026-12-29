@@ -37,14 +37,14 @@
   </script>
   <meta name="google-site-verification" content="tp0BiYtKRyBcIUd-6e_6PqRtj1R2i7v9AlhteRw7MYs">
   <meta name="author"content="Daniel, Nicolas and Samuel">
-  <meta name="theme-color" content="#05031a">
+  <meta name="theme-color" content="#111116">
   <link rel="icon" type="image/png" sizes="64x64" href="img/logo-64.png">
   <link rel="apple-touch-icon" href="img/logo-180.png">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link rel="preconnect" href="https://shared.fastly.steamstatic.com">
-  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,300..800&family=Climate+Crisis:YEAR@1979..2050&family=JetBrains+Mono:wght@400..800&display=swap">
-  <link rel="stylesheet" href="styles.css?v=2.4.5">
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:opsz,wght@14..32,400..800&display=swap">
+  <link rel="stylesheet" href="styles.css?v=2.4.7">
 </head>
 <body>
 
@@ -65,6 +65,11 @@
         <img class="brand__logo" src="img/logo-128.png" srcset="img/logo-128.png 1x, img/logo-256.png 2x" width="64" height="64" alt="Sous 30">
       </a>
     </div>
+    <nav class="nav__links" aria-label="Navigation principale" data-en-aria-label="Main navigation">
+      <a href="#hot" data-en="Hot deals">Promos du moment</a>
+      <a href="#offres" data-en="Catalogue">Catalogue</a>
+      <button type="button" id="navFavs" data-en="Favourites">Favoris</button>
+    </nav>
     <div class="nav__right">
       <p class="live" id="live" data-state="loading">
         <span class="live__dot" aria-hidden="true"></span>
@@ -94,6 +99,13 @@
           Tous les jeux Steam en promotion à <strong>moins de 30&nbsp;€</strong>, relevés en direct et réunis sur une seule page.
           Plus la réduction est forte, plus la carte chauffe.
         </p>
+        <form class="finder" id="finder" role="search">
+          <label class="finder__box">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>
+            <input id="finderQ" type="search" placeholder="Rechercher un jeu en promo…" autocomplete="off" spellcheck="false" aria-label="Rechercher un jeu" data-en-placeholder="Search for a game on sale…" data-en-aria-label="Search for a game">
+          </label>
+          <button type="submit" class="btn finder__go" data-en="See the catalogue">Voir le catalogue</button>
+        </form>
         <dl class="stats">
           <div><dt data-en="deals under €30">offres à moins de 30&nbsp;€</dt><dd id="sCount">—</dd></div>
           <div><dt data-en="biggest discount">réduction la plus forte</dt><dd id="sMax">—</dd></div>
@@ -390,9 +402,9 @@
 
   <div class="toast" id="toast" role="status" aria-live="polite"></div>
 
-  <script src="config.js?v=2.4.5" defer></script>
-  <script src="app.js?v=2.4.5" defer></script>
-  <script src="consent.js?v=2.4.5" defer></script>
-  <script data-goatcounter="https://sous30fr.goatcounter.com/count" src="count.js?v=2.4.5" async></script>
+  <script src="config.js?v=2.4.7" defer></script>
+  <script src="app.js?v=2.4.7" defer></script>
+  <script src="consent.js?v=2.4.7" defer></script>
+  <script data-goatcounter="https://sous30fr.goatcounter.com/count" src="count.js?v=2.4.7" async></script>
 </body>
 </html>
