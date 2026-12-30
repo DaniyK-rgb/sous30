@@ -477,7 +477,7 @@
 
   /* Après un changement de filtre, on revient au début de la liste si on était plus bas. */
   function snapToList() {
-    const top = els.barAnchor.getBoundingClientRect().top;
+    const top = els.barAnchor.getBoundingClientRect().top - $('.nav').offsetHeight;      // la barre du haut reste collée : on s'arrête dessous (2.4.11)
     if (top < 0) window.scrollTo({ top: window.scrollY + top - 4, behavior: 'instant' });
   }
 

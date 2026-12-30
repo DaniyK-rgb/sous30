@@ -22,7 +22,7 @@
   --card: #211f2b;            /* cartes, gris violet sombre */
   --ink: #f4f2f8;             /* texte principal */
   --ink-2: #a3a0ae;           /* texte secondaire */
-  --ink-3: #7b7889;
+  --ink-3: #918e9f;             /* petits textes (éclairci en 2.4.11 pour être lisible sur les cartes) */
   --line: #302d39;            /* bordures */
   --line-2: #433f4f;
 
@@ -1115,11 +1115,11 @@ input[type="range"]:focus-visible::-webkit-slider-thumb { outline: 2px solid var
   padding: 0 34px 0 4px;
   border: 0;
   outline: 0;
-  background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23ffd22e' stroke-width='2.4' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M6 9l6 6 6-6'/%3E%3C/svg%3E") right 10px center / 16px no-repeat;
+  background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23ff8738' stroke-width='2.4' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M6 9l6 6 6-6'/%3E%3C/svg%3E") right 10px center / 16px no-repeat;
   font: 600 .92rem/1 var(--font-ui);
   cursor: pointer;
 }
-.sort__btn[aria-expanded="true"] { background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23ffd22e' stroke-width='2.4' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M6 15l6-6 6 6'/%3E%3C/svg%3E"); }
+.sort__btn[aria-expanded="true"] { background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23ff8738' stroke-width='2.4' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M6 15l6-6 6 6'/%3E%3C/svg%3E"); }
 /* liste à cocher sous le bouton « Trier » */
 .sort__menu {
   position: absolute;
@@ -2791,3 +2791,10 @@ body:has(.legal) .lang { width: auto; padding: 0 12px; }
 .foot a.foot__btn { color: var(--ink); }
 body:has(.legal) .nav__links a { white-space: nowrap; }
 @media (max-width: 400px) { body:has(.legal) .nav__links a:first-child { display: none; } }
+
+/* ==========================================================================
+   2.4.11 — corrections après relecture
+   La barre du haut (z-index 40) passait sous les filtres (40 aussi, mais écrits après elle).
+   Elle reste sous le bouton « retour aux filtres » (50), les messages (60) et le bandeau cookies (90).
+   ========================================================================== */
+.nav { z-index: 45; }

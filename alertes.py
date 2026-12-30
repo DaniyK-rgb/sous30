@@ -161,7 +161,7 @@ def compose(sender: str, to: str, games: list[dict], lang: str = "fr") -> EmailM
         colon = ":" if en else " :"
         lines.append(f"- {item['t']}{colon} {price}\n  {link}")
         rows.append(
-            f'<li style="margin:0 0 12px"><a href="{html.escape(link)}" style="color:#ffd22e;font-weight:700">'
+            f'<li style="margin:0 0 12px"><a href="{html.escape(link)}" style="color:#ff8738;font-weight:700">'
             f'{html.escape(item["t"])}</a><br>{html.escape(price)}</li>')
     if en:
         extra = f"… and {more} more on the site." if more > 0 else ""
@@ -189,12 +189,12 @@ def compose(sender: str, to: str, games: list[dict], lang: str = "fr") -> EmailM
         hello, "", intro, "", *lines, *([extra] if extra else []), "",
         f"{all_deals} {site}", "", stop, "", "— Sous 30"]))
     message.add_alternative(
-        '<div style="background:#05031a;color:#ece8ff;font-family:Segoe UI,Arial,sans-serif;padding:28px;border-radius:16px">'
-        '<p style="font-size:22px;font-weight:800;margin:0 0 16px;color:#ffd22e">Sous 30</p>'
+        '<div style="background:#111116;color:#f4f2f8;font-family:Segoe UI,Arial,sans-serif;padding:28px;border-radius:16px">'
+        '<p style="font-size:22px;font-weight:800;margin:0 0 16px;color:#ff8738">Sous 30</p>'
         f'<p>{hello}</p><p>{html.escape(intro)}</p><ul style="padding-left:18px">{"".join(rows)}</ul>'
         + (f"<p>{html.escape(extra)}</p>" if extra else "")
-        + f'<p><a href="{site}" style="color:#ff8a1c">{see_all}</a></p>'
-        f'<p style="font-size:12px;color:#9c97c9;margin-top:24px">{html.escape(stop)}</p></div>',
+        + f'<p><a href="{site}" style="color:#b69af2">{see_all}</a></p>'
+        f'<p style="font-size:12px;color:#a3a0ae;margin-top:24px">{html.escape(stop)}</p></div>',
         subtype="html")
     return message
 

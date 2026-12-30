@@ -14,9 +14,11 @@ Projet indépendant, sans lien avec Valve. Steam est une marque de Valve Corpora
 
 ## Comptes et favoris
 
-Le site n'a pas de serveur : un compte créé sur le site est enregistré dans le navigateur du visiteur, sur son appareil, avec ses favoris. Rien n'est envoyé sur Internet, et un compte n'existe donc que sur l'appareil où il a été créé. Le mot de passe n'est jamais gardé tel quel, seulement son empreinte.
+Les comptes sont en ligne, gérés par Supabase (serveurs dans l'Union européenne) : inscription par e-mail, ou connexion avec Discord ou Google. Le compte garde les favoris, les prix cibles et le réglage des alertes par e-mail, pour les retrouver sur tous ses appareils. Le mot de passe n'est jamais lisible, seulement son empreinte. Les boutons Facebook et Apple sont affichés mais pas encore actifs.
 
-Les boutons Facebook, Google, Apple et Discord sont affichés mais pas encore actifs : ces connexions demandent un service de comptes en ligne et une inscription comme développeur auprès de chaque service.
+Si `supabaseUrl` et `supabaseKey` sont vides dans `public/config.js`, les comptes restent dans le navigateur du visiteur, sur son appareil.
+
+Le détail des données enregistrées est dans les [règles de confidentialité](https://sous30.fr/confidentialite.html).
 
 ## Sur son ordinateur
 
