@@ -2670,7 +2670,9 @@ input[type="range"]:focus-visible::-webkit-slider-thumb { outline-color: var(--v
 }
 
 /* La barre du haut reste visible depuis la 2.4.7 : les éléments collants se placent dessous */
-.bar { top: 80px; }
+/* 2.4.10 : seulement quand la barre est collante (ordinateur/tablette). Sur téléphone elle est « relative » :
+   un décalage de 80px la faisait descendre sur le nombre d'offres et laissait un trou au-dessus. */
+@media (min-width: 721px) { .bar { top: 80px; } }
 .fiche { scroll-margin-top: 170px; }
 @media (min-width: 721px) {
   .side { top: 84px; max-height: calc(100dvh - 96px); }
