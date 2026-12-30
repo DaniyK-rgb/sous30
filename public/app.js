@@ -23,9 +23,8 @@
   const CDN = 'https://shared.fastly.steamstatic.com/store_item_assets/';
   const BATCH = 24;             // jeux ajoutés à chaque chargement
   const AUTO = 120;             // jeux chargés tout seuls avant le bouton « Voir plus de jeux »
-  const HOT_FIRST = 12;         // affiches visibles au départ dans « Les plus chaudes du moment »
   const VOTES = [50, 500, 5000]; // choix du nombre minimum d'avis
-  const VISIBLE_GENRES = 14;    // genres affichés avant « + de genres »
+  const VISIBLE_GENRES = 7;     // genres affichés avant « + de genres »
   const MAX_PRICE = 30;
   const STORE = 'https://store.steampowered.com/';
   // Genres proposés : identifiants de tags Steam et leur nom français, tel que Steam l'affiche.
@@ -48,7 +47,6 @@
     'positives': 'Positive', 'plutôt positives': 'Mostly Positive', 'moyennes': 'Mixed',
     'plutôt négatives': 'Mostly Negative', 'négatives': 'Negative', 'très négatives': 'Very Negative',
     'extrêmement négatives': 'Overwhelmingly Negative' };
-  const PLATS = [['w', 'WIN'], ['m', 'MAC'], ['l', 'LINUX'], ['d', 'DECK']];
   const BUCKETS = [10, 20, 30, 40, 50, 60, 70, 80, 90];   // tranches de réduction du graphique
 
   const $ = (sel, root = document) => root.querySelector(sel);
@@ -67,10 +65,10 @@
   const els = {
     live: $('#live'), liveText: $('#liveText'), spot: $('#spot'), embers: $('#embers'),
     sCount: $('#sCount'), sMax: $('#sMax'), sMedian: $('#sMedian'), sUnder5: $('#sUnder5'),
-    bars: $('#bars'), ticker: $('#ticker'), hot: $('#hot'), rail: $('#rail'),
+    bars: $('#bars'), ticker: $('#ticker'),
     q: $('#q'), price: $('#price'), priceMin: $('#priceMin'), priceOut: $('#priceOut'), disc: $('#disc'), discOut: $('#discOut'),
     sortBox: $('#sortBox'), sortBtn: $('#sortBtn'), sortMenu: $('#sortMenu'), genres: $('#genres'), count: $('#count'), progress: $('#progress'), reset: $('#reset'),
-    grid: $('#grid'), more: $('#more'), moreBtn: $('#moreBtn'), moreText: $('#moreText'), hotMore: $('#hotMore'), hotLess: $('#hotLess'), empty: $('#empty'), fail: $('#fail'), failText: $('#failText'),
+    grid: $('#grid'), more: $('#more'), moreBtn: $('#moreBtn'), moreText: $('#moreText'), empty: $('#empty'), fail: $('#fail'), failText: $('#failText'),
     barAnchor: $('#barAnchor'), footTime: $('#footTime'), deals: $('#offres'),
     emptyTitle: $('#emptyTitle'), emptyText: $('#emptyText'), favChip: $('#favChip'), filtersBtn: $('#filtersBtn'), newChip: $('#newChip'), newCount: $('#newCount'), favCount: $('#favCount'),
     accountBtn: $('#accountBtn'), accountAvatar: $('#accountAvatar'), accountLabel: $('#accountLabel'),
@@ -177,14 +175,17 @@
     return `<img class="card__art" src="${esc(sources[0])}" data-next="${esc(sources.slice(1).join('|'))}" alt="" loading="lazy" decoding="async" width="460" height="215">`;
   }
 
+  const STAR = '<svg class="rev__star" viewBox="0 0 24 24" aria-hidden="true"><path d="m12 2 3.1 6.300 6.900 1-5 4.900 1.200 6.900L12 17.800l-6.200 3.300L7 14.200 2 9.300l6.900-1z"/></svg>';
+  const STEAM = '<svg class="steam" viewBox="0 0 24 24" aria-hidden="true"><use href="#steam"/></svg>';
+  const short = n => n >= 1000 ? `${int(Math.round(n / 1000))}k` : int(n);      // 64 213 avis → 64k
+
   function cardHTML(item, i, mode) {
     const h = heat(item.d);
     const final = item.f ? eur(item.f) : L('Gratuit', 'Free');
     const grade = EN ? REVIEW_EN[String(item.l).toLowerCase()] || item.l : cap(item.l);
     const review = item.c
-      ? `<span class="rev rev--${item.c}" title="${int(item.n)} ${L('évaluations', 'reviews')}"><i></i>${item.s}${L(' %', '%')}<em>${esc(grade)}</em></span>`
+      ? `<span class="rev rev--${item.c}" title="${esc(grade)} · ${int(item.n)} ${L('évaluations', 'reviews')}">${STAR}${item.s}${L(' %', '%')}<em>(${short(item.n)})</em></span>`
       : `<span class="rev rev--none">${L('Pas encore assez d’avis', 'Not enough reviews yet')}</span>`;
-    const plats = PLATS.filter(([key]) => item.p.includes(key)).map(([, label]) => `<span>${label}</span>`).join('');
     const left = timeLeft(item);
     const ends = (left ? `<span class="card__ends${left.soon ? ' is-soon' : ''}">${left.text}</span>` : '')
       + (item.isNew ? `<span class="card__new">${L('Nouveau', 'New')}</span>` : '');
@@ -198,31 +199,24 @@
       + ` style="--heat:${h.c};--ink-on:${h.ink};--k:${(item.d / 100).toFixed(2)};--i:${i}"><div class="card__in">`
       + `<a class="card__link" href="${esc(storeURL(item))}" target="_blank" rel="noopener" data-open="${item.a}" aria-expanded="false" title="${esc(item.t)}" aria-label="${esc(label)}">`
       + `<span class="card__top"><span class="card__media">${artImg(item)}</span>${ends}${lowBadge(item, 'card__low')}<span class="card__pct">−${item.d}<small>%</small></span></span>`
-      + `<span class="card__body"><span class="card__title">${esc(item.t)}</span>${review}`
-      + `<span class="card__foot"><span class="price"><s>${eur(item.o)}</s><b>${final}</b></span><span class="plats">${plats}</span></span></span></a>`
+      + `<span class="card__body"><span class="card__title">${esc(item.t)}</span>`
+      + `<span class="card__foot"><span class="price"><b>${final}</b><s>${eur(item.o)}</s></span></span>${review}</span></a>`
       + `<button type="button" class="card__fav" data-fav="${item.a}" aria-pressed="${fav}" aria-label="${esc(favLabel(item.t, fav))}">${HEART}</button>`
       + `<button type="button" class="card__share" data-share="${item.a}" title="${L('Partager', 'Share')}" aria-label="${L('Partager', 'Share')} ${esc(item.t)}">${SHARE}</button>`
       + `<button type="button" class="card__hist${item.k && item.f <= item.k ? ' is-best' : ''}" data-hist="${item.a}" title="${L('Historique des prix', 'Price history')}" aria-label="${L('Historique des prix de', 'Price history of')} ${esc(item.t)}">${CHART}${low ? `<span>${low}</span>` : ''}</button>`
       // Bouton boutique visible (2.4.8, cahier de Samuel) : il mène directement à la page Steam du jeu.
-      + `<a class="card__store" href="${esc(storeURL(item))}" target="_blank" rel="noopener" aria-label="${L('Voir', 'See')} ${esc(item.t)} ${L('sur Steam (nouvel onglet)', 'on Steam (new tab)')}">Steam<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 17 17 7M9 7h8v8"/></svg></a>`
+      + `<a class="card__store" href="${esc(storeURL(item))}" target="_blank" rel="noopener" aria-label="${L('Voir', 'See')} ${esc(item.t)} ${L('sur Steam (nouvel onglet)', 'on Steam (new tab)')}">${STEAM}Steam</a>`
       + '<span class="card__sheen"></span></div></article>';
-  }
-
-  function posterHTML(item, i) {
-    const h = heat(item.d);
-    const label = L(`Numéro ${i + 1} : ${item.t}, ${eur(item.f)} au lieu de ${eur(item.o)}, réduction de ${item.d} %. Voir la fiche.`,
-      `Number ${i + 1}: ${item.t}, ${eur(item.f)} instead of ${eur(item.o)}, ${item.d}% off. See details.`);
-    return `<a class="poster" href="${esc(storeURL(item))}" target="_blank" rel="noopener" data-open="${item.a}" aria-expanded="false" title="${esc(item.t)}" aria-label="${esc(label)}"`
-      + ` style="--heat:${h.c};--ink-on:${h.ink};--i:${i}"><span class="poster__in">`
-      + `<img src="${esc(art(item, item.v))}" alt="" decoding="async">`
-      + `<span class="poster__shade"></span><span class="poster__rank">${i + 1}</span><span class="poster__pct">${pct(item.d)}</span>`
-      + `<span class="poster__info"><strong>${esc(item.t)}</strong><span class="price"><s>${eur(item.o)}</s><b>${eur(item.f)}</b></span></span>`
-      + '<span class="poster__holo"></span></span></a>';
   }
 
   /* ------------------------------------------------------------------ filtres et tri */
   const sorters = {
     pop: null,   // l'ordre reçu est déjà celui de Steam (popularité)
+    // « Meilleures offres » : grosse réduction, très bons avis, beaucoup d'avis (l'ancienne liste « Les plus chaudes »).
+    best: list => {
+      const score = new Map(list.map(item => [item, (item.d / 100) ** 2 * item.w * Math.log10(item.n + 10) + (item.d >= 50 && item.s >= 85 && item.n >= 2000 ? 1e6 : 0)]));
+      return list.sort((a, b) => score.get(b) - score.get(a) || a.x - b.x);
+    },
     hot: list => list.sort((a, b) => b.d - a.d || b.w - a.w || a.x - b.x),
     cheap: list => list.sort((a, b) => a.f - b.f || b.d - a.d || a.x - b.x),
     dear: list => list.sort((a, b) => b.f - a.f || a.x - b.x),
@@ -234,7 +228,7 @@
 
   // Tri à plusieurs critères : chaque jeu reçoit son rang pour chaque critère choisi,
   // puis on classe par rang moyen. « Populaires + Mieux notées » met devant les jeux bien placés sur les deux.
-  const SORT_NAMES = { pop: ['Populaires', 'Popular'], hot: ['Plus fortes réductions', 'Biggest discounts'],
+  const SORT_NAMES = { pop: ['Populaires', 'Popular'], best: ['Meilleures offres', 'Best deals'], hot: ['Plus fortes réductions', 'Biggest discounts'],
     cheap: ['Moins chères', 'Cheapest'], dear: ['Plus chères', 'Most expensive'], save: ['Plus grosses économies', 'Biggest savings'],
     rated: ['Mieux notées', 'Best rated'], soon: ['Se terminent bientôt', 'Ending soon'], recent: ['Sorties récentes', 'Recent releases'] };
   const popOnly = () => state.sorts.length === 1 && state.sorts[0] === 'pop';
@@ -253,7 +247,11 @@
 
   function paintSort() {
     const names = state.sorts.map(key => L(...SORT_NAMES[key]));
-    els.sortBtn.textContent = names.length > 2 ? `${names[0]} + ${names.length - 1}` : names.join(' + ');
+    // Les boutons au-dessus des jeux couvrent les tris courants ; le menu garde tous les tris, seuls ou combinés.
+    const pill = state.sorts.length === 1 && $(`[data-pill="${state.sorts[0]}"]`);
+    for (const p of $$('[data-pill]')) p.setAttribute('aria-pressed', p === pill);
+    els.sortBox.classList.toggle('is-active', !pill);
+    els.sortBtn.textContent = pill ? L('Plus de tris', 'More sorts') : names.length > 2 ? `${names[0]} + ${names.length - 1}` : names.join(' + ');
     els.sortBtn.title = names.join(' + ');
     for (const option of $$('[data-sort]', els.sortMenu)) option.setAttribute('aria-pressed', state.sorts.includes(option.dataset.sort));
   }
@@ -496,6 +494,7 @@
     if (!total) els.count.textContent = L('Relevé des offres…', 'Fetching deals…');
     else if (!shown) els.count.textContent = state.done ? L('Aucune offre', 'No deals') : L('Recherche dans tout le catalogue…', 'Searching the whole catalogue…');
     else els.count.innerHTML = `<b>${int(count)}</b> ${L('offre', 'deal')}${count > 1 ? 's' : ''}${filtered ? ` ${L('sur', 'of')} ${int(all)}` : ''}`;
+    if (document.activeElement !== $('#finderQ')) $('#finderQ').value = state.q;      // les deux recherches montrent le même texte
     els.reset.hidden = !filtered;
     els.filtersBtn.classList.toggle('is-active', state.minPrice > 0 || state.maxPrice < MAX_PRICE || state.minDisc > 0 || state.minRev > 0 || state.minVotes > 0 || state.plats.size > 0 || state.modes.size > 0 || !popOnly());
     els.empty.hidden = !(total && !shown && state.done);
@@ -656,6 +655,9 @@
       paintSort();
       refresh();
     });
+    const setSort = key => { state.sorts = [key]; paintSort(); refresh(); };
+    $('#pills').addEventListener('click', e => { const p = e.target.closest('[data-pill]'); if (p) setSort(p.dataset.pill); });
+    $$('[data-best]').forEach(link => link.addEventListener('click', () => setSort('best')));
     document.addEventListener('click', e => { if (!els.sortMenu.hidden && !els.sortBox.contains(e.target)) openSortMenu(false); });
     addEventListener('keydown', e => { if (e.key === 'Escape' && !els.sortMenu.hidden) { openSortMenu(false); els.sortBtn.focus(); } });
 
@@ -719,17 +721,6 @@
     $('#resetEmpty').addEventListener('click', resetFilters);
     $('#retry').addEventListener('click', load);
 
-    els.hotMore.addEventListener('click', moreHot);
-    els.hotLess.addEventListener('click', () => {
-      renderHot();
-      els.hot.scrollIntoView({ behavior: 'instant', block: 'start' });
-      els.hotMore.focus({ preventScroll: true });
-    });
-
-    const slide = dir => els.rail.scrollBy({ left: dir * els.rail.clientWidth * .8, behavior: reduceMotion.matches ? 'auto' : 'smooth' });
-    $('#railPrev').addEventListener('click', () => slide(-1));
-    $('#railNext').addEventListener('click', () => slide(1));
-
     // « / » place le curseur dans la recherche
     addEventListener('keydown', e => {
       if (e.key !== '/' || e.ctrlKey || e.metaKey || e.altKey) return;
@@ -739,39 +730,7 @@
     });
   }
 
-  /* ------------------------------------------------------------------ sélection et bandeau */
-  // Candidats, du meilleur au moins bon : grosse réduction, très bons avis, beaucoup d'avis. Ceux déjà affichés sont écartés.
-  function hotPicks() {
-    const score = item => (item.d / 100) ** 2 * item.w * Math.log10(item.n + 10);
-    const there = new Set($$('[data-open]', els.rail).map(link => +link.dataset.open));
-    return state.all.filter(item => item.v && item.d >= 50 && item.s >= 85 && item.n >= 2000 && !there.has(item.a))
-      .sort((a, b) => score(b) - score(a));
-  }
-
-  function renderHot() {
-    if (fiche.from === 'rail') closeFiche();
-    els.rail.innerHTML = '';
-    els.rail.classList.remove('is-open');
-    els.hot.classList.remove('is-open');
-    const picks = hotPicks();
-    els.hot.hidden = picks.length < 4;
-    els.rail.innerHTML = picks.slice(0, HOT_FIRST).map(posterHTML).join('');
-    els.rail.scrollLeft = 0;
-    els.hotMore.hidden = picks.length <= HOT_FIRST;
-    els.hotLess.hidden = true;
-  }
-
-  function moreHot() {
-    const picks = hotPicks(), start = $$('.poster', els.rail).length;
-    if (fiche.from === 'rail') closeFiche();
-    els.rail.classList.add('is-open');
-    els.hot.classList.add('is-open');
-    els.rail.insertAdjacentHTML('beforeend', picks.slice(0, BATCH).map((item, i) => posterHTML(item, start + i)).join(''));
-    for (const poster of $$('.poster', els.rail).slice(start)) poster.style.setProperty('--i', 0);
-    els.hotMore.hidden = picks.length <= BATCH;
-    els.hotLess.hidden = false;
-  }
-
+  /* ------------------------------------------------------------------ bandeau défilant */
   function renderTicker() {
     const picks = state.all.filter(item => item.d >= 75 && item.n >= 1500)
       .sort((a, b) => b.d - a.d || b.n - a.n).slice(0, 26);
@@ -843,7 +802,7 @@
     // deals.json arrive après debut.json : même relevé, on ne garde que la suite ; relevé plus récent, on repart de zéro.
     if (data.reset || (state.version && data.v !== state.version)) { state.all = []; state.received = 0; }
     else if (data.done && state.stats) data.items = data.items.slice(state.received);
-    const started = els.rail.querySelector('a');      // sélection déjà affichée depuis le fichier de démarrage
+    const started = els.ticker.firstChild;      // sélection déjà affichée depuis le fichier de démarrage
     state.version = data.v;
     const first = state.all.length === 0;
     const now = Date.now() / 1000;
@@ -873,7 +832,6 @@
       if (!first) buildChips();
     }
     if ((state.done || state.stats) && !started) {
-      renderHot();
       renderTicker();
     }
     paintFavs();
@@ -1562,12 +1520,9 @@
     const { box, link } = fiche;
     box.remove();
     const cell = link.closest('.card') || link;
-    if (fiche.from === 'rail' && !els.rail.classList.contains('is-open')) els.rail.after(box);
-    else {
-      let last = cell;
-      while (last.nextElementSibling && Math.abs(last.nextElementSibling.offsetTop - cell.offsetTop) < 4) last = last.nextElementSibling;
-      last.after(box);
-    }
+    let last = cell;
+    while (last.nextElementSibling && Math.abs(last.nextElementSibling.offsetTop - cell.offsetTop) < 4) last = last.nextElementSibling;
+    last.after(box);
     cell.classList.add('is-open');
     link.setAttribute('aria-expanded', 'true');
   }
@@ -1583,7 +1538,7 @@
     box.style.setProperty('--heat', heat(item.d).c);
     box.style.setProperty('--ink-on', heat(item.d).ink);
     box.innerHTML = ficheHTML(item);
-    Object.assign(fiche, { box, id: appid, from: els.rail.contains(link) ? 'rail' : 'grid', link });
+    Object.assign(fiche, { box, id: appid, from: 'grid', link });
     placeFiche();
     paintFicheFav();
     paintWishes();
@@ -1841,14 +1796,13 @@
     const watch = new IntersectionObserver(entries => {
       for (const entry of entries) entry.target.toggleAttribute('data-offscreen', !entry.isIntersecting);
     }, { rootMargin: '120px' });
-    [$('.hero'), $('.ticker'), els.hot].forEach(el => watch.observe(el));
+    [$('.hero'), $('.ticker')].forEach(el => watch.observe(el));
   }
 
   /* ------------------------------------------------------------------ démarrage */
   buildBars();
   readURL();
   els.grid.innerHTML = '<div class="ghost"></div>'.repeat(12);
-  els.rail.innerHTML = '<div class="poster poster--ghost"><span class="poster__in"></span></div>'.repeat(8);
   paintDials();
   bindControls();
   bindAccount();
@@ -1876,9 +1830,14 @@
     $('#tipBtn').hidden = $('#tipFoot').hidden = false;
   }
   bindTilt(els.grid, '.card', 7);
-  bindTilt(els.rail, '.poster', 12);
   bindSpot();
   if (!reduceMotion.matches) lightEmbers();
   pauseOffscreen();
+  // Barre du haut : « Accueil » ou « Catalogue » est allumé selon l'endroit de la page.
+  new IntersectionObserver(([entry]) => {
+    const below = !entry.isIntersecting;
+    $('#navHome').toggleAttribute('aria-current', !below);
+    $('#navDeals').toggleAttribute('aria-current', below);
+  }, { rootMargin: '-90px 0px 0px' }).observe($('.stats'));
   load();
 })();

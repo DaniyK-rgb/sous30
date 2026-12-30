@@ -18,7 +18,7 @@
   <meta property="og:url" content="https://sous30.fr/">
   <meta property="og:title" content="Sous 30 — toutes les promos Steam à moins de 30 €">
   <meta property="og:description" content="Tous les jeux Steam en promotion à moins de 30 €, relevés sur la boutique française. Plus la réduction est forte, plus la carte chauffe.">
-  <meta property="og:image" content="https://sous30.fr/apercu.png?v=2.4.11">
+  <meta property="og:image" content="https://sous30.fr/apercu.png?v=2.4.12">
   <meta property="og:image:width" content="1200">
   <meta property="og:image:height" content="630">
   <meta property="og:image:alt" content="Sous 30 : les prix fondent. Toutes les promos Steam à moins de 30 €.">
@@ -44,9 +44,10 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link rel="preconnect" href="https://shared.fastly.steamstatic.com">
   <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:opsz,wght@14..32,400..800&display=swap">
-  <link rel="stylesheet" href="styles.css?v=2.4.11">
+  <link rel="stylesheet" href="styles.css?v=2.4.12">
 </head>
 <body>
+  <svg width="0" height="0" style="position:absolute" aria-hidden="true"><symbol id="steam" viewBox="0 0 24 24"><path fill="currentColor" d="M11.979 0C5.678 0 .511 4.860.022 11.037l6.432 2.658c.545-.371 1.203-.590 1.912-.590.063 0 .125.004.188.006l2.861-4.142V8.910c0-2.495 2.028-4.524 4.524-4.524 2.494 0 4.524 2.031 4.524 4.527s-2.030 4.525-4.524 4.525h-.105l-4.076 2.911c0 .052.004.105.004.159 0 1.875-1.515 3.396-3.390 3.396-1.635 0-3.016-1.173-3.331-2.727L.436 15.270C1.862 20.307 6.486 24 11.979 24c6.627 0 11.999-5.373 11.999-12S18.605 0 11.979 0zM7.540 18.210l-1.473-.610c.262.543.714.999 1.314 1.250 1.297.539 2.793-.076 3.332-1.375.263-.630.264-1.319.005-1.949s-.750-1.121-1.377-1.383c-.624-.260-1.290-.249-1.878-.030l1.523.630c.956.400 1.409 1.500 1.009 2.455-.397.957-1.497 1.410-2.454 1.012zm11.415-9.303c0-1.662-1.353-3.015-3.015-3.015-1.665 0-3.015 1.353-3.015 3.015 0 1.665 1.350 3.015 3.015 3.015 1.663 0 3.015-1.350 3.015-3.015zm-5.273-.005c0-1.252 1.013-2.266 2.265-2.266 1.249 0 2.266 1.014 2.266 2.266 0 1.251-1.017 2.265-2.266 2.265-1.253 0-2.265-1.014-2.265-2.265z"/></symbol></svg>
 
   <!-- Décor : champ thermique animé, grille de capteur, point chaud sous le curseur, grain -->
   <div class="field" aria-hidden="true">
@@ -66,9 +67,10 @@
       </a>
     </div>
     <nav class="nav__links" aria-label="Navigation principale" data-en-aria-label="Main navigation">
-      <a href="#hot" data-en="Hot deals">Promos du moment</a>
-      <a href="#offres" data-en="Catalogue">Catalogue</a>
-      <button type="button" id="navFavs" data-en="Favourites">Favoris</button>
+      <a href="#top" id="navHome" aria-current="true"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3 2.5 11H5v9h5v-6h4v6h5v-9h2.5z"/></svg><span data-en="Home">Accueil</span></a>
+      <a href="#offres" id="navDeals"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 4h7v7H4zM13 4h7v7h-7zM4 13h7v7H4zM13 13h7v7h-7z"/></svg><span data-en="Catalogue">Catalogue</span></a>
+      <button type="button" id="navFavs"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 21 3.8 12.900A5.300 5.300 0 0 1 11.300 5.400l.7.700.7-.700a5.300 5.300 0 0 1 7.500 7.500z"/></svg><span data-en="Favourites">Favoris</span></button>
+      <a href="#apropos"><svg viewBox="0 0 24 24" aria-hidden="true"><path fill-rule="evenodd" d="M12 2a10 10 0 1 0 0 20 10 10 0 0 0 0-20zm-1.200 5h2.400v2.400h-2.400zm0 4h2.400v6h-2.400z"/></svg><span data-en="About">À propos</span></a>
     </nav>
     <div class="nav__right">
       <p class="live" id="live" data-state="loading">
@@ -91,29 +93,17 @@
 
     <section class="hero shell">
       <div class="embers" id="embers" aria-hidden="true"></div>
-
       <div class="hero__copy">
-        <p class="eyebrow" data-en-html="Thermal map of Steam deals <span>· French store, prices in euros</span>">Thermographie des promos Steam <span>· boutique France, prix en euros</span></p>
-        <h1 class="melt" data-en-html="<span>Prices</span> <span>melt.</span>"><span>Les prix</span> <span>fondent.</span></h1>
-        <p class="lede" data-en-html="Every Steam game on sale for <strong>under €30</strong>, tracked live and gathered on a single page. The bigger the discount, the hotter the card.">
-          Tous les jeux Steam en promotion à <strong>moins de 30&nbsp;€</strong>, relevés en direct et réunis sur une seule page.
-          Plus la réduction est forte, plus la carte chauffe.
-        </p>
+        <h1 class="melt" data-en-html="<span>Every Steam deal</span> <span>under <b>€30</b></span>"><span>Toutes les promos Steam</span> <span>à <b>moins de 30&nbsp;€</b></span></h1>
+        <p class="lede" data-en="Prices from the French Steam store, checked several times a day and gathered on a single page.">La boutique Steam France, vérifiée plusieurs fois par jour, sur une seule page.</p>
         <form class="finder" id="finder" role="search">
           <label class="finder__box">
             <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>
-            <input id="finderQ" type="search" placeholder="Rechercher un jeu en promo…" autocomplete="off" spellcheck="false" aria-label="Rechercher un jeu" data-en-placeholder="Search for a game on sale…" data-en-aria-label="Search for a game">
+            <input id="finderQ" type="search" placeholder="Rechercher un jeu…" autocomplete="off" spellcheck="false" aria-label="Rechercher un jeu" data-en-placeholder="Search for a game…" data-en-aria-label="Search for a game">
           </label>
-          <button type="submit" class="btn finder__go" data-en="See the catalogue">Voir le catalogue</button>
+          <button type="submit" class="btn finder__go" data-en="Search">Rechercher</button>
         </form>
-        <dl class="stats">
-          <div><dt data-en="deals under €30">offres à moins de 30&nbsp;€</dt><dd id="sCount">—</dd></div>
-          <div><dt data-en="biggest discount">réduction la plus forte</dt><dd id="sMax">—</dd></div>
-          <div><dt data-en="median price">prix médian</dt><dd id="sMedian">—</dd></div>
-          <div><dt data-en="games under €5">jeux à moins de 5&nbsp;€</dt><dd id="sUnder5">—</dd></div>
-        </dl>
       </div>
-
       <aside class="thermo" aria-labelledby="thermoTitle">
         <header class="thermo__head">
           <h2 id="thermoTitle" data-en="Discount spread">Répartition des réductions</h2>
@@ -124,47 +114,30 @@
           <span data-en="cold">froid</span><i></i><span data-en="scorching">brûlant</span>
         </div>
       </aside>
+      <dl class="stats">
+        <div class="stat stat--games"><dt data-en="deals available">offres disponibles</dt><dd id="sCount">—</dd></div>
+        <div class="stat stat--max"><dt data-en="biggest discount">de réduction max</dt><dd id="sMax">—</dd></div>
+        <div class="stat stat--median"><dt data-en="median price">prix médian</dt><dd id="sMedian">—</dd></div>
+        <div class="stat stat--under"><dt data-en="games under €5">jeux à moins de 5&nbsp;€</dt><dd id="sUnder5">—</dd></div>
+      </dl>
     </section>
 
     <div class="ticker" role="region" aria-label="Les plus grosses promos du moment" data-en-aria-label="Biggest deals right now">
       <div class="ticker__track" id="ticker"></div>
     </div>
 
-    <section class="hot shell" id="hot" aria-labelledby="hotTitle">
-      <header class="head">
-        <div>
-          <p class="kicker" data-en="Picks">Sélection</p>
-          <h2 id="hotTitle" data-en="Hottest right now">Les plus chaudes du moment</h2>
-          <p class="head__sub" data-en="Big discounts on very well-rated games.">De grosses réductions sur des jeux très bien notés.</p>
-        </div>
-        <div class="head__nav">
-          <button type="button" class="round" id="railPrev" aria-label="Faire défiler vers la gauche" data-en-aria-label="Scroll left">
-            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg>
-          </button>
-          <button type="button" class="round" id="railNext" aria-label="Faire défiler vers la droite" data-en-aria-label="Scroll right">
-            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 5l7 7-7 7"/></svg>
-          </button>
-        </div>
-      </header>
-      <div class="rail" id="rail"></div>
-      <div class="more more--hot">
-        <button type="button" class="btn btn--soft" id="hotMore" data-en="See more" hidden>Voir plus</button>
-        <button type="button" class="btn btn--soft" id="hotLess" data-en="Show less" hidden>Réduire</button>
-      </div>
-    </section>
-
     <section class="deals shell" id="offres" aria-labelledby="dealsTitle">
-      <header class="head">
-        <div>
-          <p class="kicker">Catalogue</p>
-          <h2 id="dealsTitle" data-en="All deals">Toutes les offres</h2>
-        </div>
-      </header>
+      <h2 class="sr" id="dealsTitle" data-en="All deals">Toutes les offres</h2>
 
       <div id="barAnchor"></div>
       <div class="deals__layout">
       <!-- Ordinateur : tous les filtres dans une colonne à gauche qui suit le défilement (version 2.4.2) -->
       <aside class="side" id="side" aria-label="Filtres" data-en-aria-label="Filters">
+      <p class="side__title"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 4h18l-7 8.500V20l-4-2.500v-5z"/></svg><span data-en="Filters">Filtres</span></p>
+      <div class="shops">
+        <p class="side__h" data-en="Store">Boutique</p>
+        <p class="shop"><i class="tick-on" aria-hidden="true"></i><svg class="steam" viewBox="0 0 24 24" aria-hidden="true"><use href="#steam"/></svg>Steam</p>
+      </div>
       <div class="bar">
         <div class="bar__in">
           <label class="search">
@@ -187,10 +160,12 @@
             </div>
           </div>
 
+          <div class="heatbox">
           <label class="dial dial--heat">
             <span class="dial__label" data-en-html="Min. discount <output id=&quot;discOut&quot; for=&quot;disc&quot;>any</output>">Réduction min. <output id="discOut" for="disc">toutes</output></span>
             <input id="disc" type="range" min="0" max="90" step="5" value="0">
           </label>
+          </div>
 
           <div class="seg" id="rev" role="radiogroup" aria-label="Part minimale d'avis positifs" data-en-aria-label="Minimum share of positive reviews">
             <label><input type="radio" name="rev" id="rev0" value="0" checked><span data-en="Any rating">Tous avis</span></label>
@@ -199,21 +174,6 @@
             <label><input type="radio" name="rev" id="rev95" value="95"><span data-en="95%+">95&nbsp;%+</span></label>
           </div>
 
-          <div class="sort" id="sortBox">
-            <span class="sort__label" data-en="Sort">Trier</span>
-            <button type="button" class="sort__btn" id="sortBtn" aria-haspopup="true" aria-expanded="false" aria-controls="sortMenu">Populaires</button>
-            <div class="sort__menu" id="sortMenu" role="group" aria-label="Critères de tri" data-en-aria-label="Sort criteria" hidden>
-              <p class="sort__hint" data-en="Pick one or more: games that do well on every criterion come first.">Choisis-en un ou plusieurs : les jeux bons partout passent devant.</p>
-              <button type="button" class="sort__opt" data-sort="pop" aria-pressed="true"><span class="sort__txt"><span data-en="Popular">Populaires</span><small data-en="In Steam’s order: the most wanted games.">Dans l’ordre de Steam : les jeux les plus demandés.</small></span><i aria-hidden="true"></i></button>
-              <button type="button" class="sort__opt" data-sort="hot" aria-pressed="false"><span class="sort__txt"><span data-en="Biggest discounts">Plus fortes réductions</span><small data-en="The highest percentage off.">Le plus gros pourcentage en moins.</small></span><i aria-hidden="true"></i></button>
-              <button type="button" class="sort__opt" data-sort="cheap" aria-pressed="false"><span class="sort__txt"><span data-en="Cheapest">Moins chères</span><small data-en="Lowest price first.">Le plus petit prix d’abord.</small></span><i aria-hidden="true"></i></button>
-              <button type="button" class="sort__opt" data-sort="dear" aria-pressed="false"><span class="sort__txt"><span data-en="Most expensive">Plus chères</span><small data-en="Highest price first.">Le plus gros prix d’abord.</small></span><i aria-hidden="true"></i></button>
-              <button type="button" class="sort__opt" data-sort="save" aria-pressed="false"><span class="sort__txt"><span data-en="Biggest savings">Plus grosses économies</span><small data-en="Most euros off the regular price.">Le plus d’euros en moins sur le prix normal.</small></span><i aria-hidden="true"></i></button>
-              <button type="button" class="sort__opt" data-sort="rated" aria-pressed="false"><span class="sort__txt"><span data-en="Best rated">Mieux notées</span><small data-en="Very positive, with enough reviews to trust it.">Beaucoup d’avis positifs, et assez d’avis pour y croire.</small></span><i aria-hidden="true"></i></button>
-              <button type="button" class="sort__opt" data-sort="soon" aria-pressed="false"><span class="sort__txt"><span data-en="Ending soon">Se terminent bientôt</span><small data-en="Deals that end first.">Les promos qui finissent en premier.</small></span><i aria-hidden="true"></i></button>
-              <button type="button" class="sort__opt" data-sort="recent" aria-pressed="false"><span class="sort__txt"><span data-en="Recent releases">Sorties récentes</span><small data-en="The newest games.">Les jeux sortis le plus récemment.</small></span><i aria-hidden="true"></i></button>
-            </div>
-          </div>
         </div>
       </div>
 
@@ -241,6 +201,33 @@
       </aside>
 
       <div class="deals__main">
+
+      <div class="sorts">
+        <div class="pills" id="pills" role="group" aria-label="Trier les jeux" data-en-aria-label="Sort the games">
+          <button type="button" class="pill" data-pill="pop" aria-pressed="true" data-en="Popular">Populaires</button>
+          <button type="button" class="pill" data-pill="best" aria-pressed="false" data-en="Best deals">Meilleures offres</button>
+          <button type="button" class="pill" data-pill="cheap" aria-pressed="false" data-en="Price: low to high">Prix croissant</button>
+          <button type="button" class="pill" data-pill="dear" aria-pressed="false" data-en="Price: high to low">Prix décroissant</button>
+          <button type="button" class="pill" data-pill="hot" aria-pressed="false" data-en="Biggest discounts">Plus fortes promos</button>
+          <button type="button" class="pill" data-pill="recent" aria-pressed="false" data-en="Newest">Plus récents</button>
+        </div>
+        <div class="sort" id="sortBox">
+          <span class="sort__label" data-en="More">Plus</span>
+          <button type="button" class="sort__btn" id="sortBtn" aria-haspopup="true" aria-expanded="false" aria-controls="sortMenu">Populaires</button>
+          <div class="sort__menu" id="sortMenu" role="group" aria-label="Critères de tri" data-en-aria-label="Sort criteria" hidden>
+            <p class="sort__hint" data-en="Pick one or more: games that do well on every criterion come first.">Choisis-en un ou plusieurs : les jeux bons partout passent devant.</p>
+            <button type="button" class="sort__opt" data-sort="pop" aria-pressed="true"><span class="sort__txt"><span data-en="Popular">Populaires</span><small data-en="In Steam’s order: the most wanted games.">Dans l’ordre de Steam : les jeux les plus demandés.</small></span><i aria-hidden="true"></i></button>
+            <button type="button" class="sort__opt" data-sort="best" aria-pressed="false"><span class="sort__txt"><span data-en="Best deals">Meilleures offres</span><small data-en="Big discounts on very well-rated games.">De grosses réductions sur des jeux très bien notés.</small></span><i aria-hidden="true"></i></button>
+            <button type="button" class="sort__opt" data-sort="hot" aria-pressed="false"><span class="sort__txt"><span data-en="Biggest discounts">Plus fortes réductions</span><small data-en="The highest percentage off.">Le plus gros pourcentage en moins.</small></span><i aria-hidden="true"></i></button>
+            <button type="button" class="sort__opt" data-sort="cheap" aria-pressed="false"><span class="sort__txt"><span data-en="Cheapest">Moins chères</span><small data-en="Lowest price first.">Le plus petit prix d’abord.</small></span><i aria-hidden="true"></i></button>
+            <button type="button" class="sort__opt" data-sort="dear" aria-pressed="false"><span class="sort__txt"><span data-en="Most expensive">Plus chères</span><small data-en="Highest price first.">Le plus gros prix d’abord.</small></span><i aria-hidden="true"></i></button>
+            <button type="button" class="sort__opt" data-sort="save" aria-pressed="false"><span class="sort__txt"><span data-en="Biggest savings">Plus grosses économies</span><small data-en="Most euros off the regular price.">Le plus d’euros en moins sur le prix normal.</small></span><i aria-hidden="true"></i></button>
+            <button type="button" class="sort__opt" data-sort="rated" aria-pressed="false"><span class="sort__txt"><span data-en="Best rated">Mieux notées</span><small data-en="Very positive, with enough reviews to trust it.">Beaucoup d’avis positifs, et assez d’avis pour y croire.</small></span><i aria-hidden="true"></i></button>
+            <button type="button" class="sort__opt" data-sort="soon" aria-pressed="false"><span class="sort__txt"><span data-en="Ending soon">Se terminent bientôt</span><small data-en="Deals that end first.">Les promos qui finissent en premier.</small></span><i aria-hidden="true"></i></button>
+            <button type="button" class="sort__opt" data-sort="recent" aria-pressed="false"><span class="sort__txt"><span data-en="Recent releases">Sorties récentes</span><small data-en="The newest games.">Les jeux sortis le plus récemment.</small></span><i aria-hidden="true"></i></button>
+          </div>
+        </div>
+      </div>
 
       <div class="resultline">
         <p class="count" id="count" aria-live="polite" data-en="Fetching deals…">Relevé des offres…</p>
@@ -278,7 +265,7 @@
     </section>
   </main>
 
-  <footer class="foot shell">
+  <footer class="foot shell" id="apropos">
     <div class="foot__top">
       <div class="foot__brand">
         <img src="img/logo-128.png" srcset="img/logo-128.png 1x, img/logo-256.png 2x" width="48" height="48" alt="Sous 30">
@@ -290,7 +277,7 @@
       </div>
       <nav class="foot__col" aria-labelledby="footSite">
         <h2 id="footSite" data-en="The site">Le site</h2>
-        <a href="#hot" data-en="Hot deals">Promos du moment</a>
+        <a href="#offres" data-best data-en="Best deals">Meilleures offres</a>
         <a href="#offres" data-en="Catalogue">Catalogue</a>
         <a href="#top" data-en="Back to top">Haut de page</a>
       </nav>
@@ -421,9 +408,9 @@
 
   <div class="toast" id="toast" role="status" aria-live="polite"></div>
 
-  <script src="config.js?v=2.4.11" defer></script>
-  <script src="app.js?v=2.4.11" defer></script>
-  <script src="consent.js?v=2.4.11" defer></script>
-  <script data-goatcounter="https://sous30fr.goatcounter.com/count" src="count.js?v=2.4.11" async></script>
+  <script src="config.js?v=2.4.12" defer></script>
+  <script src="app.js?v=2.4.12" defer></script>
+  <script src="consent.js?v=2.4.12" defer></script>
+  <script data-goatcounter="https://sous30fr.goatcounter.com/count" src="count.js?v=2.4.12" async></script>
 </body>
 </html>
