@@ -92,7 +92,9 @@
     a.textContent = T('Gérer les cookies', 'Manage cookies');
     a.addEventListener('click', show);
     p.appendChild(a);
-    foot.appendChild(p);
+    // Depuis la 2.4.9, le bas de page a des colonnes : le lien va dans « Informations » s'il existe.
+    const info = foot.querySelectorAll('.foot__col')[1];
+    if (info) info.insertBefore(a, info.querySelector('p')); else foot.appendChild(p);
   }
 
   function start() {

@@ -60,7 +60,7 @@
     document.title = 'Sous 30 — every Steam deal under €30';
     for (const el of $$('[data-en-html]')) el.innerHTML = el.dataset.enHtml;
     for (const el of $$('[data-en]')) el.textContent = el.dataset.en;
-    for (const name of ['aria-label', 'title', 'placeholder']) {
+    for (const name of ['aria-label', 'title', 'placeholder', 'href']) {
       for (const el of $$(`[data-en-${name}]`)) el.setAttribute(name, el.getAttribute(`data-en-${name}`));
     }
   }

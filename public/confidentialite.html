@@ -13,7 +13,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:opsz,wght@14..32,400..800&display=swap">
-  <link rel="stylesheet" href="styles.css?v=2.4.8">
+  <link rel="stylesheet" href="styles.css?v=2.4.9">
 </head>
 <body>
   <div class="field" aria-hidden="true">
@@ -23,11 +23,18 @@
   </div>
 
   <header class="nav shell">
-    <a class="brand" href="./" aria-label="Sous 30, retour au site">
-      <img class="brand__logo" src="img/logo-128.png" srcset="img/logo-128.png 1x, img/logo-256.png 2x" width="64" height="64" alt="Sous 30">
-    </a>
-    <a class="chip" href="./">Retour aux offres</a>
-    <a class="chip" href="privacy.html">English</a>
+    <div class="nav__left">
+      <a class="brand" href="./" aria-label="Sous 30, retour au site">
+        <img class="brand__logo" src="img/logo-128.png" srcset="img/logo-128.png 1x, img/logo-256.png 2x" width="64" height="64" alt="Sous 30">
+      </a>
+    </div>
+    <nav class="nav__links" aria-label="Navigation principale">
+      <a href="./#hot">Promos du moment</a>
+      <a href="./#offres">Catalogue</a>
+    </nav>
+    <div class="nav__right">
+      <a class="tip lang" href="privacy.html">English</a>
+    </div>
   </header>
 
   <main class="legal shell">
@@ -73,13 +80,35 @@
   </main>
 
   <footer class="foot shell">
-    <p class="credit">Made by <b>Daniel</b>, <b>Nicolas</b> and <b>Samuel</b></p>
-    <p class="who">Un site à but non lucratif, fait par des lycéens.</p>
-    <p>Site et design © 2026 Daniel, Nicolas et Samuel. Tous droits réservés.</p>
-    <p><a href="./#contact">Nous contacter</a></p>
+    <div class="foot__top">
+      <div class="foot__brand">
+        <img src="img/logo-128.png" srcset="img/logo-128.png 1x, img/logo-256.png 2x" width="48" height="48" alt="Sous 30">
+        <p class="who">Un site à but non lucratif, fait par des lycéens.</p>
+      </div>
+      <nav class="foot__col">
+        <h2>Le site</h2>
+        <a href="./#hot">Promos du moment</a>
+        <a href="./#offres">Catalogue</a>
+      </nav>
+      <nav class="foot__col">
+        <h2>Informations</h2>
+        <a href="confidentialite.html">Règles de confidentialité</a>
+        <p>Projet indépendant, sans lien avec Valve.</p>
+      </nav>
+      <div class="foot__col foot__contact">
+        <h2>Contact</h2>
+        <p class="foot__ask">Un bug, un prix faux, une question ou une idée de partenariat ?</p>
+        <a class="foot__btn" href="./#contact">Nous contacter</a>
+      </div>
+    </div>
+    <div class="foot__bottom">
+      <p class="credit">Made by <b>Daniel</b>, <b>Nicolas</b> and <b>Samuel</b></p>
+      <p>Site et design © 2026 Daniel, Nicolas et Samuel. Tous droits réservés.</p>
+      <p>Steam est une marque de Valve Corporation.</p>
+    </div>
   </footer>
-  <script src="config.js?v=2.4.8" defer></script>
-  <script src="consent.js?v=2.4.8" defer></script>
-  <script data-goatcounter="https://sous30fr.goatcounter.com/count" src="count.js?v=2.4.8" async></script>
+  <script src="config.js?v=2.4.9" defer></script>
+  <script src="consent.js?v=2.4.9" defer></script>
+  <script data-goatcounter="https://sous30fr.goatcounter.com/count" src="count.js?v=2.4.9" async></script>
 </body>
 </html>

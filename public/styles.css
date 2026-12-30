@@ -2676,3 +2676,116 @@ input[type="range"]:focus-visible::-webkit-slider-thumb { outline-color: var(--v
   .side { top: 84px; max-height: calc(100dvh - 96px); }
   .fiche { scroll-margin-top: 92px; }
 }
+
+/* ==========================================================================
+   REFONTE 2.4.9 — priorité 3 du cahier de Samuel
+   (bas de page, animations, états, téléphone, pages secondaires)
+   ========================================================================== */
+
+/* ---------- Bas de page structuré ---------- */
+.foot {
+  display: block;
+  margin-top: 56px;
+  padding-block: 44px 36px;
+  border-top: 1px solid var(--line);
+  background: none;
+  font-size: .9rem;
+  color: var(--ink-2);
+}
+.foot p { max-width: none; }
+.foot__top {
+  display: grid;
+  grid-template-columns: minmax(0, 1.6fr) repeat(3, minmax(0, 1fr));
+  gap: 32px 40px;
+}
+.foot__brand { display: grid; align-content: start; gap: 12px; }
+.foot__brand img { width: 48px; height: 48px; }
+.foot__brand p { max-width: 42ch; line-height: 1.55; color: var(--ink-3); font-size: .86rem; }
+.foot .who { margin: 0; font-size: 1rem; font-weight: 600; color: var(--ink); }
+.foot__col { display: grid; align-content: start; justify-items: start; gap: 10px; }
+.foot__col h2 { margin-bottom: 4px; font: 600 .78rem/1 var(--font-ui); letter-spacing: .08em; text-transform: uppercase; color: var(--ink-3); }
+.foot__col a { color: var(--ink-2); text-decoration: none; }
+.foot__col a:hover { color: var(--ink); }
+.foot__col p { line-height: 1.5; color: var(--ink-3); font-size: .86rem; }
+.foot__contact, .foot > .foot__contact { justify-items: start; text-align: left; margin: 0; grid-column: auto; grid-row: auto; align-self: start; }
+.foot__ask { max-width: 28ch; }
+.foot__btn {
+  display: inline-flex;
+  align-items: center;
+  height: 40px;
+  padding: 0 18px;
+  border: 1px solid var(--line-2);
+  border-radius: 12px;
+  background: var(--card);
+  box-shadow: none;
+  font: 600 .9rem/1 var(--font-ui);
+  color: var(--ink);
+  text-decoration: none;
+  transition: border-color .2s, background-color .2s;
+}
+.foot__btn:hover { transform: none; border-color: var(--violet); background: rgb(134 85 232 / .14); color: var(--ink); }
+.foot #tipFoot a { color: #b69af2; text-decoration: underline; text-underline-offset: 3px; }
+.foot__bottom {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 6px 24px;
+  margin-top: 36px;
+  padding-top: 20px;
+  border-top: 1px solid var(--line);
+  font-size: .82rem;
+  color: var(--ink-3);
+}
+.foot__bottom .credit { margin: 0 auto 0 0; font: 600 .95rem/1.2 var(--font-ui); letter-spacing: -.01em; color: var(--ink-2); }
+.foot__bottom .credit b { background: none; -webkit-background-clip: initial; background-clip: initial; color: var(--ink); font-weight: 700; }
+@media (max-width: 980px) {
+  .foot__top { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+  .foot__brand { grid-column: 1 / -1; }
+}
+@media (max-width: 560px) {
+  .foot__top { grid-template-columns: 1fr 1fr; gap: 28px 20px; }
+  .foot__contact { grid-column: 1 / -1; }
+  .foot__bottom { flex-direction: column; gap: 6px; }
+}
+
+/* ---------- Animations plus discrètes ---------- */
+@keyframes rise { from { opacity: 0; translate: 0 10px; } }
+.card--intro { animation-duration: .45s; animation-delay: calc(min(var(--i, 0), 16) * 18ms); }
+
+/* ---------- États : aucun résultat, erreur ---------- */
+.empty__big {
+  font: 800 clamp(4rem, 10vw, 7rem)/1 var(--font-ui);
+  font-variation-settings: normal;
+  letter-spacing: -.05em;
+  background: none;
+  -webkit-background-clip: initial;
+  background-clip: initial;
+  color: var(--violet);
+}
+
+/* ---------- Téléphone : chiffres de l'accueil en 2 × 2 ---------- */
+@media (max-width: 720px) {
+  .stats { display: grid; grid-template-columns: 1fr 1fr; gap: 0; }
+  .stats > div { padding: 14px 10px 14px 0; border-top: 1px solid var(--line); }
+  .stats > div + div { padding-left: 0; border-left: 0; }
+  .stats > div:nth-child(even) { padding-left: 14px; border-left: 1px solid var(--line); }
+  .stats dt { font-size: .74rem; letter-spacing: 0; }
+  .stats dd { font-size: 1.5rem; letter-spacing: -.03em; }
+}
+
+/* ---------- Pages secondaires (confidentialité) ---------- */
+.legal a { color: #b69af2; }
+.legal a:hover { color: #d2c2fa; }
+.legal h1 { letter-spacing: -.04em; }
+.legal__date { font-family: var(--font-ui); letter-spacing: .02em; }
+.foot__col .cookies__link { padding: 0; color: var(--ink-2); text-decoration: none; font-size: .9rem; }
+.foot__col .cookies__link:hover { color: var(--ink); }
+/* Pages de confidentialité : les liens restent visibles sur téléphone (il n'y a pas d'autre menu) */
+@media (max-width: 760px) {
+  body:has(.legal) .nav__links { display: flex; margin-left: 4px; }
+  body:has(.legal) .nav__links a { padding: 8px 7px; font-size: .84rem; }
+}
+body:has(.legal) .lang { width: auto; padding: 0 12px; }
+.foot a.foot__btn { color: var(--ink); }
+body:has(.legal) .nav__links a { white-space: nowrap; }
+@media (max-width: 400px) { body:has(.legal) .nav__links a:first-child { display: none; } }
