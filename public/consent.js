@@ -103,7 +103,7 @@
     if (c === 'oui') loadGA();
     else if (c === '') show();
   }
-  // On attend app.js (qui met la page en anglais si besoin) avant d'écrire les textes.
-  if (document.readyState === 'complete') start();
-  else window.addEventListener('load', start);
+  // Ce fichier est chargé en « defer » après app.js : la page est lue et déjà dans la bonne langue.
+  // (Avant la 2.5.0, on attendait toutes les images : une seule image bloquée et le bandeau n'apparaissait pas.)
+  start();
 })();

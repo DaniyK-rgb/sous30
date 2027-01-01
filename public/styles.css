@@ -3082,3 +3082,65 @@ body:has(.legal) .nav__links a { white-space: nowrap; }
   .card__hist { right: 8px; bottom: 48px; }
   .card__hist span { display: none; }
 }
+
+/* ==========================================================================
+   2.5.0 — demandes de Nicolas
+   ========================================================================== */
+/* 1. Tri : le menu est assez large pour ses textes et ne glisse plus de côté ; les boutons passent à la ligne */
+.sort__menu { grid-template-columns: minmax(0, 1fr); overflow-x: hidden; }
+.sort__opt { min-width: 0; }
+.sort__txt { min-width: 0; }
+.sorts .sort__menu { width: min(420px, calc(100vw - 2 * var(--gutter))); max-height: min(80vh, 680px); }
+/* la cause des textes coupés : le menu héritait du « sur une seule ligne » de son bouton */
+.sort__menu { white-space: normal; }
+/* quand la place manque, « Plus de tris » passe à la ligne avec les autres boutons, et le menu s'ouvre sous la rangée */
+@media (max-width: 1400px) {
+  .sorts { position: relative; z-index: 30; flex-wrap: wrap; }
+  .pills { display: contents; }
+  .sorts .sort { position: static; }
+  .sorts .sort__menu { left: 0; right: auto; }
+}
+@media (max-width: 720px) { .sorts { gap: 8px; } }
+
+/* 2. Langue : un globe et le nom entier de la langue proposée */
+.tip.lang { gap: 7px; width: auto; padding: 0 13px; font: 600 .84rem/1 var(--font-ui); letter-spacing: 0; white-space: nowrap; }
+
+.nav__links a, .nav__links button { white-space: nowrap; }
+@media (max-width: 1320px) { .nav__links { gap: 2px; margin-left: 12px; } .nav__links a, .nav__links button { padding: 0 12px; } }
+@media (max-width: 980px) {
+  .tip:not(.lang) span, .tip.lang svg { display: none; }
+  .tip.lang { padding: 0 12px; }
+  .tip.lang span { display: inline; }
+}
+@media (min-width: 721px) and (max-width: 980px) { .melt { font-size: 1.9rem; } }
+
+/* 3. Nombre d'avis : les tranches passent à la ligne au lieu de dépasser de l'écran */
+.plats-filter--votes { flex-wrap: wrap; }
+@media (max-width: 980px) { .plats-filter--votes > span { flex-basis: 100%; } }
+
+/* 4. Cookies : fond orange, plus grand. Les deux boutons restent identiques (règle de la CNIL). */
+.cookies {
+  width: min(860px, calc(100vw - 24px)); gap: 16px 26px; padding: 20px 24px;
+  border: 0; border-radius: 18px; background: var(--t4); -webkit-backdrop-filter: none; backdrop-filter: none;
+  box-shadow: 0 20px 60px -10px rgb(0 0 0 / .75); color: #1c0b02; font-size: 1rem; line-height: 1.5;
+}
+.cookies__text b, .cookies__text a { color: #1c0b02; }
+.cookies__text a { font-weight: 700; text-underline-offset: 3px; }
+.cookies__btn, .cookies__btn:hover, .cookies__btn:focus-visible { min-width: 132px; padding: 13px 22px; border: 0; background: #1c0b02; color: #fff; }
+.cookies__btn:hover { background: #40200c; }
+.cookies__btn:focus-visible, .cookies__text a:focus-visible { outline: 3px solid #fff; outline-offset: 2px; }
+@media (max-width: 560px) {
+  .cookies { padding: 16px; gap: 14px; font-size: .95rem; line-height: 1.45; }
+  .cookies__btn { min-width: 0; }
+}
+@media (max-width: 980px) { .tip:not(.lang) { width: 38px; padding: 0; justify-content: center; } }
+
+/* petits défauts trouvés pendant la vérification : colonne des filtres */
+@media (min-width: 721px) {
+  .side .seg label { flex: 1 1 auto; }
+  .side .search input { font-size: .9rem; text-overflow: ellipsis; }
+  .side .search input::placeholder { text-overflow: ellipsis; }
+}
+/* le voyant des prix : rond entier, plutôt qu'un texte coupé ou un rond écrasé */
+@media (max-width: 1320px) { .live { flex: none; width: 38px; height: 38px; justify-content: center; padding: 0; } .live > span:last-child { display: none; } }
+@media (min-width: 721px) and (max-width: 860px) { .live { display: none; } }

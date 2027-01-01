@@ -44,7 +44,7 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link rel="preconnect" href="https://shared.fastly.steamstatic.com">
   <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:opsz,wght@14..32,400..800&display=swap">
-  <link rel="stylesheet" href="styles.css?v=2.4.13">
+  <link rel="stylesheet" href="styles.css?v=2.5.0">
 </head>
 <body>
   <svg width="0" height="0" style="position:absolute" aria-hidden="true"><symbol id="steam" viewBox="0 0 24 24"><path fill="currentColor" d="M11.979 0C5.678 0 .511 4.860.022 11.037l6.432 2.658c.545-.371 1.203-.590 1.912-.590.063 0 .125.004.188.006l2.861-4.142V8.910c0-2.495 2.028-4.524 4.524-4.524 2.494 0 4.524 2.031 4.524 4.527s-2.030 4.525-4.524 4.525h-.105l-4.076 2.911c0 .052.004.105.004.159 0 1.875-1.515 3.396-3.390 3.396-1.635 0-3.016-1.173-3.331-2.727L.436 15.270C1.862 20.307 6.486 24 11.979 24c6.627 0 11.999-5.373 11.999-12S18.605 0 11.979 0zM7.540 18.210l-1.473-.610c.262.543.714.999 1.314 1.250 1.297.539 2.793-.076 3.332-1.375.263-.630.264-1.319.005-1.949s-.750-1.121-1.377-1.383c-.624-.260-1.290-.249-1.878-.030l1.523.630c.956.400 1.409 1.500 1.009 2.455-.397.957-1.497 1.410-2.454 1.012zm11.415-9.303c0-1.662-1.353-3.015-3.015-3.015-1.665 0-3.015 1.353-3.015 3.015 0 1.665 1.350 3.015 3.015 3.015 1.663 0 3.015-1.350 3.015-3.015zm-5.273-.005c0-1.252 1.013-2.266 2.265-2.266 1.249 0 2.266 1.014 2.266 2.266 0 1.251-1.017 2.265-2.266 2.265-1.253 0-2.265-1.014-2.265-2.265z"/></symbol></svg>
@@ -77,7 +77,10 @@
         <span class="live__dot" aria-hidden="true"></span>
         <span id="liveText" data-en="Loading prices…">Chargement des prix…</span>
       </p>
-      <button type="button" class="tip lang" id="langBtn" aria-label="Switch to English" title="English version">EN</button>
+      <button type="button" class="tip lang" id="langBtn" aria-label="Switch to English" title="English version">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3c2.6 2.7 3.9 5.7 3.9 9s-1.3 6.3-3.9 9c-2.6-2.7-3.9-5.7-3.9-9s1.3-6.3 3.9-9z"/></svg>
+        <span id="langText">English</span>
+      </button>
       <a class="tip" id="tipBtn" target="_blank" rel="noopener" aria-label="Tip me : soutenir le site par un don" data-en-aria-label="Tip me: support the site with a donation" hidden>
         <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M18 8h1a4 4 0 0 1 0 8h-1"/><path d="M2 8h16v9a4 4 0 0 1-4 4H6a4 4 0 0 1-4-4V8z"/><path d="M6 1v3M10 1v3M14 1v3"/></svg>
         <span>Tip me</span>
@@ -185,11 +188,12 @@
           <button type="button" class="chip chip--sm" data-mode="m" aria-pressed="false" data-en="Multiplayer">Multijoueur</button>
           <button type="button" class="chip chip--sm" data-mode="c" aria-pressed="false" data-en="Co-op">Coop</button>
         </div>
-        <div class="plats-filter" role="group" aria-label="Nombre minimum d'avis" data-en-aria-label="Minimum number of reviews">
-          <span data-en="Reviews">Avis</span>
-          <button type="button" class="chip chip--sm" data-votes="50" aria-pressed="false" title="Seulement les jeux qui ont au moins 50 avis" data-en-title="Only games with at least 50 reviews">50+</button>
-          <button type="button" class="chip chip--sm" data-votes="500" aria-pressed="false" title="Seulement les jeux qui ont au moins 500 avis" data-en-title="Only games with at least 500 reviews">500+</button>
-          <button type="button" class="chip chip--sm" data-votes="5000" aria-pressed="false" title="Seulement les jeux qui ont au moins 5 000 avis" data-en-title="Only games with at least 5,000 reviews" data-en="5,000+">5&nbsp;000+</button>
+        <div class="plats-filter plats-filter--votes" role="group" aria-label="Nombre d'avis" data-en-aria-label="Number of reviews">
+          <span data-en="Number of reviews">Nombre d’avis</span>
+          <button type="button" class="chip chip--sm" data-votes="0k" aria-pressed="false" title="Jeux qui ont moins de 5 000 avis" data-en-title="Games with fewer than 5,000 reviews" data-en="Under 5,000">Moins de 5&nbsp;000</button>
+          <button type="button" class="chip chip--sm" data-votes="5k" aria-pressed="false" title="Jeux qui ont de 5 000 à 49 999 avis" data-en-title="Games with 5,000 to 49,999 reviews" data-en="5,000 to 50,000">5&nbsp;000 à 50&nbsp;000</button>
+          <button type="button" class="chip chip--sm" data-votes="50k" aria-pressed="false" title="Jeux qui ont de 50 000 à 499 999 avis" data-en-title="Games with 50,000 to 499,999 reviews" data-en="50,000 to 500,000">50&nbsp;000 à 500&nbsp;000</button>
+          <button type="button" class="chip chip--sm" data-votes="500k" aria-pressed="false" title="Jeux qui ont 500 000 avis ou plus" data-en-title="Games with 500,000 reviews or more" data-en="500,000 and up">500&nbsp;000 et plus</button>
         </div>
         <div class="plats-filter" role="group" aria-label="Compatibilité" data-en-aria-label="Compatibility">
           <span data-en="Runs on">Compatible</span>
@@ -408,9 +412,9 @@
 
   <div class="toast" id="toast" role="status" aria-live="polite"></div>
 
-  <script src="config.js?v=2.4.13" defer></script>
-  <script src="app.js?v=2.4.13" defer></script>
-  <script src="consent.js?v=2.4.13" defer></script>
-  <script data-goatcounter="https://sous30fr.goatcounter.com/count" src="count.js?v=2.4.13" async></script>
+  <script src="config.js?v=2.5.0" defer></script>
+  <script src="app.js?v=2.5.0" defer></script>
+  <script src="consent.js?v=2.5.0" defer></script>
+  <script data-goatcounter="https://sous30fr.goatcounter.com/count" src="count.js?v=2.5.0" async></script>
 </body>
 </html>

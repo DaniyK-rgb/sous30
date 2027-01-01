@@ -23,7 +23,8 @@
   const CDN = 'https://shared.fastly.steamstatic.com/store_item_assets/';
   const BATCH = 24;             // jeux ajoutés à chaque chargement
   const AUTO = 120;             // jeux chargés tout seuls avant le bouton « Voir plus de jeux »
-  const VOTES = [50, 500, 5000]; // choix du nombre minimum d'avis
+  // Tranches du nombre d'avis : [minimum compris, maximum exclu]. Un jeu n'est que dans une seule tranche.
+  const VOTES = { '0k': [0, 5000], '5k': [5000, 50000], '50k': [50000, 500000], '500k': [500000, Infinity] };
   const VISIBLE_GENRES = 7;     // genres affichés avant « + de genres »
   const MAX_PRICE = 30;
   const STORE = 'https://store.steampowered.com/';
@@ -86,7 +87,7 @@
 
   const state = {
     all: [], received: 0, total: 0, done: false, version: 0, updatedAt: 0, stats: null, since: 0,
-    q: '', minPrice: 0, maxPrice: MAX_PRICE, minDisc: 0, minRev: 0, minVotes: 0, plats: new Set(), modes: new Set(), genres: new Set(), sorts: ['pop'],
+    q: '', minPrice: 0, maxPrice: MAX_PRICE, minDisc: 0, minRev: 0, votes: new Set(), plats: new Set(), modes: new Set(), genres: new Set(), sorts: ['pop'],
     onlyFavs: false, onlyNew: false, newCount: 0,
     view: [], shown: 0, limit: AUTO,
   };
@@ -261,7 +262,7 @@
     els.sortBtn.setAttribute('aria-expanded', open);
   }
 
-  const isFiltered = () => Boolean(state.q || state.minPrice || state.maxPrice < MAX_PRICE || state.minDisc || state.minRev || state.minVotes
+  const isFiltered = () => Boolean(state.q || state.minPrice || state.maxPrice < MAX_PRICE || state.minDisc || state.minRev || state.votes.size
     || state.plats.size || state.modes.size || state.genres.size || state.onlyFavs || state.onlyNew);
 
   /* ------------------------------------------------------------------ filtres dans l'adresse, partage */
@@ -275,7 +276,7 @@
     if (state.maxPrice < MAX_PRICE) params.set('prix', state.maxPrice);
     if (state.minDisc) params.set('promo', state.minDisc);
     if (state.minRev) params.set('avis', state.minRev);
-    if (state.minVotes) params.set('votes', state.minVotes);
+    if (state.votes.size) params.set('votes', Object.keys(VOTES).filter(key => state.votes.has(key)).join(','));
     if (!popOnly()) params.set('tri', state.sorts.join(','));
     if (state.modes.size) params.set('mode', [...state.modes].join(''));
     if (state.plats.size) params.set('plat', [...state.plats].join(''));
@@ -302,7 +303,9 @@
     state.minPrice = num('prixmin', 0, state.maxPrice - 1, 0);
     state.minDisc = Math.round(num('promo', 0, 90, 0) / 5) * 5;
     state.minRev = [70, 85, 95].includes(+params.get('avis')) ? +params.get('avis') : 0;
-    state.minVotes = VOTES.includes(+params.get('votes')) ? +params.get('votes') : 0;
+    // ancien lien « au moins 5 000 avis » (avant la 2.5.0) : les trois tranches du dessus
+    const votes = params.get('votes') === '5000' ? '5k,50k,500k' : params.get('votes') || '';
+    for (const key of votes.split(',')) if (Object.hasOwn(VOTES, key)) state.votes.add(key);
     const asked = [...new Set((params.get('tri') || '').split(','))].filter(key => Object.hasOwn(sorters, key));
     if (asked.length) state.sorts = asked;
     for (const key of params.get('plat') || '') if ('mld'.includes(key)) state.plats.add(key);
@@ -325,7 +328,7 @@
     $$('[data-plat]').forEach(chip => chip.setAttribute('aria-pressed', state.plats.has(chip.dataset.plat)));
   }
 
-  const paintVotes = () => $$('[data-votes]').forEach(chip => chip.setAttribute('aria-pressed', +chip.dataset.votes === state.minVotes));
+  const paintVotes = () => $$('[data-votes]').forEach(chip => chip.setAttribute('aria-pressed', state.votes.has(chip.dataset.votes)));
 
   // Sur téléphone : la feuille de partage du système. Ailleurs : le lien est copié.
   async function share(text, url) {
@@ -361,13 +364,14 @@
     const minCents = state.minPrice * 100, maxCents = state.maxPrice * 100;
     const words = state.q ? fold(state.q).split(/\s+/).filter(Boolean) : [];
     const genres = [...state.genres], plats = [...state.plats], modes = [...state.modes];
+    const votes = [...state.votes].map(key => VOTES[key]);
     const out = [];
     for (const item of state.all) {
       if (item.f < minCents || item.f > maxCents || item.d < state.minDisc) continue;
       if (state.onlyFavs && !account.favs.has(item.a)) continue;
       if (state.onlyNew && !item.isNew) continue;
       if (state.minRev && (!item.n || item.s < state.minRev)) continue;
-      if (state.minVotes && item.n < state.minVotes) continue;
+      if (votes.length && !votes.some(([min, max]) => (item.n || 0) >= min && (item.n || 0) < max)) continue;
       if (modes.length && !modes.every(m => (item.m || '').includes(m))) continue;
       if (plats.length && !plats.every(p => item.p.includes(p))) continue;
       if (genres.length && !genres.every(g => item.g.includes(g))) continue;
@@ -496,7 +500,7 @@
     else els.count.innerHTML = `<b>${int(count)}</b> ${L('offre', 'deal')}${count > 1 ? 's' : ''}${filtered ? ` ${L('sur', 'of')} ${int(all)}` : ''}`;
     if (document.activeElement !== $('#finderQ')) $('#finderQ').value = state.q;      // les deux recherches montrent le même texte
     els.reset.hidden = !filtered;
-    els.filtersBtn.classList.toggle('is-active', state.minPrice > 0 || state.maxPrice < MAX_PRICE || state.minDisc > 0 || state.minRev > 0 || state.minVotes > 0 || state.plats.size > 0 || state.modes.size > 0 || !popOnly());
+    els.filtersBtn.classList.toggle('is-active', state.minPrice > 0 || state.maxPrice < MAX_PRICE || state.minDisc > 0 || state.minRev > 0 || state.votes.size > 0 || state.plats.size > 0 || state.modes.size > 0 || !popOnly());
     els.empty.hidden = !(total && !shown && state.done);
     if (state.onlyFavs && !shown) {
       els.emptyTitle.textContent = account.favs.size ? L('Aucun favori en promo ici.', 'No favourite on sale here.') : L('Pas encore de favori.', 'No favourites yet.');
@@ -596,9 +600,9 @@
   }
 
   function resetFilters() {
-    Object.assign(state, { q: '', minPrice: 0, maxPrice: MAX_PRICE, minDisc: 0, minRev: 0, minVotes: 0, onlyFavs: false, onlyNew: false });
+    Object.assign(state, { q: '', minPrice: 0, maxPrice: MAX_PRICE, minDisc: 0, minRev: 0, onlyFavs: false, onlyNew: false });
     state.plats.clear();
-    state.modes.clear();
+    state.modes.clear(); state.votes.clear();
     state.genres.clear();
     els.q.value = '';
     els.price.value = MAX_PRICE;
@@ -684,8 +688,8 @@
     }));
 
     $$('[data-votes]').forEach(chip => chip.addEventListener('click', () => {
-      const votes = +chip.dataset.votes;
-      state.minVotes = state.minVotes === votes ? 0 : votes;       // un second clic retire le réglage
+      const key = chip.dataset.votes;
+      state.votes[state.votes.has(key) ? 'delete' : 'add'](key);   // plusieurs tranches possibles, un second clic retire
       paintVotes();
       refresh();
     }));
@@ -1295,9 +1299,9 @@
   function goToGame(appid) {
     const item = state.all.find(entry => entry.a === appid);
     if (!item) return;
-    Object.assign(state, { q: item.t, minPrice: 0, maxPrice: MAX_PRICE, minDisc: 0, minRev: 0, minVotes: 0, onlyFavs: false, onlyNew: false });
+    Object.assign(state, { q: item.t, minPrice: 0, maxPrice: MAX_PRICE, minDisc: 0, minRev: 0, onlyFavs: false, onlyNew: false });
     state.plats.clear();
-    state.modes.clear();
+    state.modes.clear(); state.votes.clear();
     state.genres.clear();
     els.q.value = item.t;
     els.price.value = MAX_PRICE;
@@ -1813,7 +1817,7 @@
   // Bouton de langue : il propose l'autre langue, retient le choix et recharge la page.
   {
     const other = EN ? 'fr' : 'en', button = $('#langBtn');
-    button.textContent = other.toUpperCase();
+    $('#langText').textContent = EN ? 'Français' : 'English';
     button.setAttribute('aria-label', EN ? 'Passer en français' : 'Switch to English');
     button.title = EN ? 'Version française' : 'English version';
     button.addEventListener('click', () => {
